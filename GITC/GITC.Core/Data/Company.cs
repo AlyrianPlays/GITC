@@ -26,6 +26,8 @@ namespace GITC.Core
         public string missionFile { get; set; }
         // Save flag needed before the overworld shows this company; empty = always shown
         public string unlockFlag { get; set; }
+        // The first mission in missionFile is open from the start (a mission can also say so itself, unlockedByDefault)
+        public bool firstMissionUnlocked { get; set; }
         // Event/difficulty multiplier per module name ("fav", "tim", ...); missing = 1.0. Used by the mission director.
         public Dictionary<string, float> moduleWeights { get; set; }
 
@@ -33,6 +35,7 @@ namespace GITC.Core
         {
             moduleWeights = new Dictionary<string, float>();
             logoOpacity = 0.2f;
+            firstMissionUnlocked = true;
         }
 
         // How hard this company leans on a module, 1 = normal. Random events come this much more often (MissionDirector) and

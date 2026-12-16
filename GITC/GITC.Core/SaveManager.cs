@@ -70,10 +70,14 @@ namespace GITC.Core
                 current.version = SaveData.CURRENTVERSION;
         }
 
-        // Unlocked by finishing another mission, or open from the start
+        // Checks: open from the start (its own setting, or the first of its company), or unlocked by winning another mission
         public bool IsMissionUnlocked(MissionDef def)
         {
-            return def.unlockedByDefault || current.unlockedMissions.Contains(def.id);
+            if (def.unlockedByDefault || current.unlockedMissions.Contains(def.id))
+                return true;
+            Company company = CompanyTheme.companies.Find(c => c.id == def.companyId);
+            List<MissionDef> missions = MissionCatalog.ForCompany(def.companyId);
+            return company != null && company.firstMissionUnlocked && missions.Count > 0 && missions[0].id == def.id;
         }
 
         // Most Operator Points left at the end of a won run, 0 if it was never won
@@ -110,9 +114,10 @@ namespace GITC.Core
                 current.discoveredSecrets.Add(secret);
         }
 
-        // Autosave hook for the end of a mission (wired in from Mission in T-4.1/T-4.3)
-        public void OnMissionEnded(string missionId, bool won, int opsRemaining, List<string> unlocks)
+        // Autosave hook for the end of a mission. Returns the mission ids this win opened for the first time.
+        public List<string> OnMissionEnded(string missionId, bool won, int opsRemaining, List<string> unlocks)
         {
+            List<string> opened = new List<string>();
             if (won)
             {
                 if (!current.completedMissions.Contains(missionId))
@@ -121,9 +126,14 @@ namespace GITC.Core
                     current.bestScores[missionId] = opsRemaining;
                 if (unlocks != null)
                     foreach (string id in unlocks)
+                    {
+                        if (!current.unlockedMissions.Contains(id))
+                            opened.Add(id);
                         UnlockMission(id);
+                    }
             }
             Save();
+            return opened;
         }
 
         // Copies the saved settings into UserInfo (by enum index, ignoring size mismatches from older saves)

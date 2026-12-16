@@ -26,6 +26,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `logoKey` | string | ContentRegistry texture key |
 | `musicKey` | string | ContentRegistry song key (optional) |
 | `missionFile` | string | Path under `Data/`, e.g. `companies/swiftail.json`. Without one the company shows "no open contracts" |
+| `firstMissionUnlocked` | bool | The first mission in the file is open from the start (default true) |
 | `unlockFlag` | string | Save flag needed before the overworld shows the company; empty = always shown. The two previous companies and Whiteout have one |
 | `moduleWeights` | object | Module name → how hard the company leans on it (default 1.0). Random events for that module come that many times as often; for `fav`, guards notice the agent that many times as fast. Scripted events are never changed |
 
@@ -39,7 +40,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `companyId`, `name`, `description` | | |
 | `durationSeconds` | 120 | Time limit |
 | `startingOps` | 100 | Operator Points at start |
-| `unlockedByDefault` | false | |
+| `unlockedByDefault` | false | Open from the start. The first mission of a company is open anyway unless the company sets `firstMissionUnlocked` to false |
 | `unlocks` | `[]` | Mission ids unlocked on a win |
 | `activeModules` | `[]` | Module names switched on; empty = all. The TIM is always on. Modules left out show MODULE OFFLINE |
 | `modules` | `[]` | `ModuleConfig` list (below) |

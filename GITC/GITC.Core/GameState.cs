@@ -33,6 +33,8 @@ namespace GITC.Core
         public SaveManager saveManager { get; set; }
         // True once the end of currMission has been recorded in the save
         private bool missionReported { get; set; }
+        // Missions the last win opened for the first time (shown in the overworld)
+        private List<string> openedMissions { get; set; }
         public MissionResultScreen resultScreen { get; set; }
         public Overworld overworld { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
@@ -96,12 +98,14 @@ namespace GITC.Core
         {
             currMission = new Mission(currGame, def);
             missionReported = false;
+            openedMissions = new List<string>();
             currentTheme = currMission.theme;
             currentGameState = GameStates.play;
         }
 
         private void ReturnToOverworld()
         {
+            overworld.MissionEnded(currMission, openedMissions);
             currMission = null;
             overworld.ApplyTheme();
             currentGameState = GameStates.overworld;
@@ -290,7 +294,7 @@ namespace GITC.Core
                 missionReported = true;
                 //Debug missions never touch the real save
                 if (!currMission.def.id.StartsWith("debug"))
-                    saveManager.OnMissionEnded(currMission.def.id, currMission.status == MissionStatus.won, currMission.operatorPoints, currMission.def.unlocks);
+                    openedMissions = saveManager.OnMissionEnded(currMission.def.id, currMission.status == MissionStatus.won, currMission.operatorPoints, currMission.def.unlocks);
                 System.Diagnostics.Debug.WriteLine("Mission " + currMission.def.id + " " + currMission.status + " with " + currMission.operatorPoints + " OP");
             }
 

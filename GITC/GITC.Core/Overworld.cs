@@ -69,6 +69,21 @@ namespace GITC.Core
             return null;
         }
 
+        // Back from a mission: says how it went and what it opened up
+        public void MissionEnded(Mission mission, List<string> opened)
+        {
+            //TODO: localize
+            string name = mission.def.name;
+            if (mission.status != MissionStatus.won)
+            {
+                tim.AddHistoryLines("Contract failed: " + name + ". You can take it again.");
+                return;
+            }
+            tim.AddHistoryLines("Contract completed: " + name + " with " + mission.operatorPoints + " OP.");
+            foreach (string id in opened)
+                tim.AddHistoryLines("New contract available: " + (MissionCatalog.Find(id)?.name ?? id));
+        }
+
         public void Update(GameTime gameTime, InputManager input)
         {
             tim.HandleInput(input);

@@ -648,6 +648,21 @@ namespace GITC.Core
             System.Diagnostics.Debug.WriteLine("DevChecks company weights: normal " + WeightRun("priden") + " | tim x2, fav x1.5: " + WeightRun("debug_lean") + " (expect commands every 9-14 s, spotted in 0.60 then 0.40 s)");
             CompanyTheme.companies.Remove(leaning);
 
+            // T-11.2: winning opens the next mission once, losing opens nothing, and it survives a save and load (in a temp file)
+            string chainPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitc_devchecks_save.json");
+            SaveManager chain = new SaveManager() { savePath = chainPath };
+            List<MissionDef> chainMissions = MissionCatalog.ForCompany("swiftail");
+            string ChainState(SaveManager s) { return string.Join("", chainMissions.ConvertAll(m => s.IsMissionCompleted(m.id) ? "C" : s.IsMissionUnlocked(m) ? "O" : "L")); }
+            string chainReport = ChainState(chain);
+            chain.OnMissionEnded(chainMissions[0].id, false, 0, chainMissions[0].unlocks);
+            chainReport += " lost:" + ChainState(chain);
+            int openedFirst = chain.OnMissionEnded(chainMissions[0].id, true, 40, chainMissions[0].unlocks).Count;
+            int openedAgain = chain.OnMissionEnded(chainMissions[0].id, true, 25, chainMissions[0].unlocks).Count;
+            SaveManager reloaded = new SaveManager() { savePath = chainPath };
+            reloaded.Load();
+            System.Diagnostics.Debug.WriteLine("DevChecks unlock chain: " + chainReport + " won+reloaded:" + ChainState(reloaded) + " (expect OLL lost:OLL won+reloaded:COL), newly opened " + openedFirst + " then " + openedAgain + ", best=" + reloaded.BestScore(chainMissions[0].id) + " (expect 1 then 0, 40)");
+            System.IO.File.Delete(chainPath);
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);
