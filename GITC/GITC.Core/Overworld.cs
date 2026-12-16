@@ -101,7 +101,7 @@ namespace GITC.Core
             spriteBatch.End();
         }
 
-        private SpriteFont font { get { return currGame._content.GetFont(ContentRegistry.DEFAULTFONT); } }
+        private SpriteFont font { get { return currGame._content.GetFont(ContentRegistry.MENUFONT); } }
 
         // Black panel with a title in the theme colour; returns the y of the first line below it
         private int DrawPanel(SpriteBatch spriteBatch, Rectangle region, string title)

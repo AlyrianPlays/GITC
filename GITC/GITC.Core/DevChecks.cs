@@ -768,6 +768,14 @@ namespace GITC.Core
             game.postProcess.Trigger(ScreenEffects.red_pulse);
             System.Diagnostics.Debug.WriteLine("DevChecks CRT: shader=" + (game.postProcess.effect != null) + " on=" + game.postProcess.isOn + ", centre " + bentCentre + ", (100,100) -> " + bentCorner + ", dial " + bentDial + ", red pulse=" + game.postProcess.bursts[(int)ScreenEffects.red_pulse].ToString("0.00") + " (expect 0.86: no restart while strong)");
 
+            // T-15.2: every character is one cell wide, accents included, and unknown characters don't crash
+            Microsoft.Xna.Framework.Graphics.SpriteFont consoleFont = game._content.GetFont(ContentRegistry.CONSOLEFONT);
+            System.Diagnostics.Debug.WriteLine("DevChecks font: cell=" + consoleFont.MeasureString("H") + " line=" + consoleFont.LineSpacing + " 'ñandú ÉÈ œ'=" + consoleFont.MeasureString("ñandú ÉÈ œ") + " 'iiWW'=" + consoleFont.MeasureString("iiWW") + " unknown=" + consoleFont.MeasureString("\u4e2d") + " has é=" + consoleFont.Characters.Contains('é') + ", console " + tim.lineColumns + " columns x " + tim.historyLines + " lines (expect 93 x 27)");
+            // Twice as large a font: half the columns, and text wraps there
+            TIMModule bigFont = new TIMModule(game) { cell = new Microsoft.Xna.Framework.Point(16, 32) };
+            bigFont.AddHistoryLines(new string('x', 100));
+            System.Diagnostics.Debug.WriteLine("DevChecks font x2: " + bigFont.lineColumns + " columns x " + bigFont.historyLines + " lines, 100 letters wrap at " + bigFont.history[bigFont.history.Count - 1].Length + " (expect 46, 13, 46)");
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);
@@ -808,7 +816,7 @@ namespace GITC.Core
             for (int i = 0; i < 40; i++)
                 tim.AddHistoryLines("line " + i);
             tim.Scroll(1000);
-            System.Diagnostics.Debug.WriteLine("DevChecks TIM scroll clamp: " + tim.scrollOffset + " of " + (tim.history.Count - TIMModule.CONSOLEHISTORY_SIZE) + " max");
+            System.Diagnostics.Debug.WriteLine("DevChecks TIM scroll clamp: " + tim.scrollOffset + " of " + (tim.history.Count - tim.historyLines) + " max");
         }
     }
 }

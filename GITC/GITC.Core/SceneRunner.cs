@@ -135,7 +135,7 @@ namespace GITC.Core
             if (!isPlaying)
                 return;
             Rectangle screen = Rectangle.Union(HudLayout.TIM, HudLayout.VM);
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MENUFONT);
             Color speakerColor = currGame.currGameState.currentTheme.textColor;
             int lineHeight = (int)(font.LineSpacing * TEXTSCALE);
 

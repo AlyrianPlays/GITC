@@ -35,7 +35,7 @@ namespace GITC.Core
         // Small text at the bottom, "" for none
         protected virtual string footer { get { return ""; } }
 
-        protected SpriteFont font { get { return currGame._content.GetFont(ContentRegistry.DEFAULTFONT); } }
+        protected SpriteFont font { get { return currGame._content.GetFont(ContentRegistry.MENUFONT); } }
         protected static Rectangle screen { get { return Rectangle.Union(HudLayout.TIM, HudLayout.VM); } }
         private int rowHeight { get { return (int)(font.LineSpacing * ITEMSCALE) + 10; } }
         protected virtual int firstRowY { get { return screen.Y + MARGIN + (int)(font.LineSpacing * titleScale) + 32; } }

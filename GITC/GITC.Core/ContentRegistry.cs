@@ -27,6 +27,10 @@ namespace GITC.Core
         private HashSet<string> warned { get; set; }
 
         public const string DEFAULTFONT = "default";
+        // One key per use, so each can get its own font or size by changing one manifest line
+        public const string CONSOLEFONT = "font_console";
+        public const string MODULEFONT = "font_module";
+        public const string MENUFONT = "font_menu";
 
         // Manifests: key -> asset name (no extension). Add new assets here.
         public static readonly Dictionary<string, string> textureManifest = new Dictionary<string, string>()
@@ -55,7 +59,12 @@ namespace GITC.Core
         };
         public static readonly Dictionary<string, string> fontManifest = new Dictionary<string, string>()
         {
-            { DEFAULTFONT, "Fonts/File" }
+            //Deprecated: Cascadia Code 10 pt, plain ASCII only (T-15.2)
+            //{ DEFAULTFONT, "Fonts/File" }
+            { DEFAULTFONT, "Fonts/Console" },
+            { CONSOLEFONT, "Fonts/Console" },
+            { MODULEFONT, "Fonts/Console" },
+            { MENUFONT, "Fonts/Console" }
         };
         // Sounds and songs the code asks for. None of the files exist yet: each is silent until it is added (docs/ASSETS.md).
         public static readonly Dictionary<string, string> soundManifest = new Dictionary<string, string>()

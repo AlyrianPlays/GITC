@@ -281,7 +281,7 @@ namespace GITC.Core
         public override void Draw(SpriteBatch spriteBatch)
         {
             Texture2D px = currGame._content.pixel;
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MODULEFONT);
             int ts = world.tileSize;
             spriteBatch.Draw(px, region, Color.Black * 0.85f);
 

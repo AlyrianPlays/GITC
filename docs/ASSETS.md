@@ -72,6 +72,23 @@ Names come from the `SpriteAnimations` enum: `Idle`, `Run`, `Jump`, `Hide`, `Dea
 `loop: false` stops on the last frame. A different-looking guard is a new file here plus `"spriteId": "<id>"` on the enemy in
 its level (`docs/DATA_FORMATS.md`).
 
+# Fonts
+
+`Content/Fonts/Console.spritefont` builds **Fixedsys Excelsior 3.02** from `FSEX302.ttf` in the same folder, so no font has to be
+installed. At 12 pt every character is exactly **8x16 px**, the grid the HUD was designed on. It has the accented letters for
+Spanish and French (`À` to `ÿ`, `Œ`, `œ`, `¿`, `¡`, `«`, `»`); a character outside the built regions is drawn as `?`. Another
+language may need another `CharacterRegion` in that file.
+
+| Key | Used by |
+|---|---|
+| `font_console` | The console (TIM) |
+| `font_module` | Text inside the other modules |
+| `font_menu` | Menus, overworld panels, scenes, result screen |
+
+All three point at the same font in `ContentRegistry.fontManifest`; change a line there to give one its own. The console works out
+its columns and lines from the font (`TIMModule.lineColumns`, `historyLines`), which must be monospaced. Large text is the same
+font drawn x2 to x6.
+
 # Audio
 
 **No audio file exists yet.** Every key below is already wired up in the code and stays silent until its file is added.

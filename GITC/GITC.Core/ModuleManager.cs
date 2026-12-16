@@ -124,7 +124,7 @@ namespace GITC.Core
         {
             if (!module.isFocusable)
                 return;
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MODULEFONT);
             //TODO: localize
             string text = "MODULE OFFLINE";
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);

@@ -53,7 +53,7 @@ namespace GITC.Core
         // Centered text in a pill; a low value pulses red over the pill
         private void DrawPill(SpriteBatch spriteBatch, Rectangle pill, string text, bool pulse)
         {
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MODULEFONT);
             Vector2 size = font.MeasureString(text) * textScale;
             Vector2 position = new Vector2(pill.X + (pill.Width - size.X) / 2f, pill.Y + (pill.Height - size.Y) / 2f);
 

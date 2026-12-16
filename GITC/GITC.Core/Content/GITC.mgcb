@@ -13,12 +13,13 @@
 
 #---------------------------------- Content ---------------------------------#
 
-#begin Fonts/File.spritefont
+# Fonts/File.spritefont (Cascadia Code, the first console font) is no longer built: it needs that font installed and has no accents
+#begin Fonts/Console.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /processorParam:PremultiplyAlpha=True
 /processorParam:TextureFormat=Compressed
-/build:Fonts/File.spritefont
+/build:Fonts/Console.spritefont
 
 #begin HUD.png
 /importer:TextureImporter

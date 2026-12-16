@@ -47,7 +47,7 @@ namespace GITC.Core
         public override void Draw(SpriteBatch spriteBatch)
         {
             spriteBatch.Draw(currGame._content.pixel, region, tint * 0.25f);
-            spriteBatch.DrawString(currGame._content.GetFont(ContentRegistry.DEFAULTFONT),
+            spriteBatch.DrawString(currGame._content.GetFont(ContentRegistry.MODULEFONT),
                                    moduleType.ToString().ToUpper() + (isFocused ? " [FOCUS]" : ""),
                                    new Vector2(region.X + HudLayout.CELL, region.Y + HudLayout.CELL),
                                    Color.White);

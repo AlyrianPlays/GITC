@@ -149,7 +149,7 @@ namespace GITC.Core
 
         public override void Draw(SpriteBatch spriteBatch)
         {
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MODULEFONT);
             Texture2D pixel = currGame._content.pixel;
             bool blinkOn = ((int)(totalSeconds * 4.0)) % 2 == 0;
 

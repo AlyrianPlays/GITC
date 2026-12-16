@@ -18,7 +18,7 @@ namespace GITC.Core
         {
             bool won = mission.status == MissionStatus.won;
             Rectangle screen = Rectangle.Union(HudLayout.TIM, HudLayout.VM);
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MENUFONT);
 
             string title = won ? "MISSION COMPLETE" : "MISSION FAILED";
             string name = mission.def.name;

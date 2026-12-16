@@ -163,7 +163,7 @@ namespace GITC.Core
                 return;
             }
 
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.MODULEFONT);
             foreach (HimQuadrants q in Enum.GetValues(typeof(HimQuadrants)))
             {
                 bool lit = puzzle.litQuadrant == q;

@@ -35,7 +35,7 @@ namespace GITC.Core
         public double elapsedSeconds { get { return totalSeconds; } }
         private double lastTypedSeconds { get; set; }
         // Older lines exist above what is shown / the view is scrolled back from the newest line
-        public bool hasMoreAbove { get { return history.Count > scrollOffset + CONSOLEHISTORY_SIZE; } }
+        public bool hasMoreAbove { get { return history.Count > scrollOffset + historyLines; } }
         public bool isScrolledBack { get { return scrollOffset > 0; } }
         private VirtualFileSystem _fileSystem;
         // Created on first use: the game state (and its SaveManager) does not exist yet while the first mission is being built
@@ -53,11 +53,17 @@ namespace GITC.Core
 
         // Offsets and sizes are character-cell (8 px) multiples that match the 99x60 cell TIM region.
         // X/Y offsets are relative to the region's top-left corner.
-        public const int CONSOLEHISTORY_SIZE = 27;
-        public const int CONSOLEWRITELINE_SIZE = 99-6;
+        //Deprecated: these assumed an 8x16 px character; historyLines and lineColumns work them out from the font (T-15.2)
+        //public const int CONSOLEHISTORY_SIZE = 27;
+        //public const int CONSOLEWRITELINE_SIZE = 99-6;
         public const int CONSOLEMAXHEIGHT = 56*8;
         public const int CONSOLEMINWIDTH = 3*8;
         // Lines kept for scrollback and the longest line the player can type
+        // Size of one character of the console font, and what fits in the region with it: with the 8x16 px Console font
+        // 93 columns (99 cells less the two margins) and 27 lines above the input line
+        public Point cell { get; set; }
+        public int lineColumns { get { return (region.Width - 2 * CONSOLEMINWIDTH) / cell.X; } }
+        public int historyLines { get { return CONSOLEMAXHEIGHT / cell.Y - 1; } }
         public const int HISTORYLIMIT = 500;
         public const int MAXINPUT = 200;
 
@@ -73,6 +79,8 @@ namespace GITC.Core
             commandRegistry = new CommandRegistry();
             challenges = new List<CommandChallenge>();
             scope = "mission";
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.CONSOLEFONT);
+            cell = new Point((int)Math.Ceiling(font.MeasureString("H").X), font.LineSpacing);
         }
 
         public override void Update(GameTime gameTime)
@@ -119,9 +127,9 @@ namespace GITC.Core
 
             // Scrollback: PageUp/PageDown by half a screen, mouse wheel by 3 lines per notch
             if (input.KeyPressed(Keys.PageUp))
-                Scroll(CONSOLEHISTORY_SIZE / 2);
+                Scroll(historyLines / 2);
             if (input.KeyPressed(Keys.PageDown))
-                Scroll(-CONSOLEHISTORY_SIZE / 2);
+                Scroll(-historyLines / 2);
             if (input.scrollDelta != 0)
                 Scroll(input.scrollDelta / 120 * 3);
         }
@@ -162,7 +170,7 @@ namespace GITC.Core
         }
 
         // Splits text into console-width lines; explicit line breaks are kept, an empty line stays one empty line
-        public static List<string> WrapLines(string text)
+        public static List<string> WrapLines(string text, int columns)
         {
             List<string> lines = new List<string>();
             foreach (string part in text.Replace("\r\n", "\n").Split('\n'))
@@ -172,8 +180,8 @@ namespace GITC.Core
                     lines.Add("");
                     continue;
                 }
-                for (int i = 0; i < part.Length; i += CONSOLEWRITELINE_SIZE)
-                    lines.Add(part.Substring(i, Math.Min(CONSOLEWRITELINE_SIZE, part.Length - i)));
+                for (int i = 0; i < part.Length; i += columns)
+                    lines.Add(part.Substring(i, Math.Min(columns, part.Length - i)));
             }
             return lines;
         }
@@ -181,7 +189,7 @@ namespace GITC.Core
         // Wraps text and adds it as the newest lines, in reading order
         public void AddHistoryLines(string text)
         {
-            foreach (string line in WrapLines(text))
+            foreach (string line in WrapLines(text, lineColumns))
                 history.Insert(0, line);
             if (history.Count > HISTORYLIMIT)
                 history.RemoveRange(HISTORYLIMIT, history.Count - HISTORYLIMIT);
@@ -255,7 +263,7 @@ namespace GITC.Core
 
         internal void Scroll(int lines)
         {
-            scrollOffset = Math.Clamp(scrollOffset + lines, 0, Math.Max(0, history.Count - CONSOLEHISTORY_SIZE));
+            scrollOffset = Math.Clamp(scrollOffset + lines, 0, Math.Max(0, history.Count - historyLines));
         }
 
         public override void Draw(SpriteBatch spriteBatch)
@@ -263,27 +271,30 @@ namespace GITC.Core
             // Company logo behind the console text, drawn first so the text stays on top
             DrawLogo(spriteBatch);
 
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.CONSOLEFONT);
 
             //Text variables
-            Vector2 fontSize = font.MeasureString("H");
-            int textWidth = (int)fontSize.X;
-            int textHeight = (int)fontSize.Y;
-            while (textHeight % textWidth != 0)
-            {
-                textHeight++;
-            }
+            //Deprecated: rounded the height up to a multiple of the width; the cell comes from the font now (T-15.2)
+            //Vector2 fontSize = font.MeasureString("H");
+            //int textWidth = (int)fontSize.X;
+            //int textHeight = (int)fontSize.Y;
+            //while (textHeight % textWidth != 0)
+            //{
+            //    textHeight++;
+            //}
+            int textWidth = cell.X;
+            int textHeight = cell.Y;
 
             int originX = region.X + CONSOLEMINWIDTH;
             int originY = region.Y + CONSOLEMAXHEIGHT;
 
             // The input line shows the end of what has been typed once it is wider than the console
             string inputLine = consoleToken + inputText.ToString();
-            string visibleInput = inputLine.Substring(Math.Max(0, inputLine.Length - CONSOLEWRITELINE_SIZE));
+            string visibleInput = inputLine.Substring(Math.Max(0, inputLine.Length - lineColumns));
             spriteBatch.DrawString(font, visibleInput, new Vector2(originX, originY), Color.White);
 
             // History, newest nearest the input line
-            for (int i = 0; i < CONSOLEHISTORY_SIZE; i++)
+            for (int i = 0; i < historyLines; i++)
             {
                 int index = scrollOffset + i;
                 if (index < history.Count)
