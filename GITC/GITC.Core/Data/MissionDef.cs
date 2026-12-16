@@ -22,7 +22,8 @@ namespace GITC.Core
         public List<ModuleConfig> modules { get; set; }
         // Scripted events, fired by the director
         public List<MissionEvent> events { get; set; }
-        // OP penalty overrides by name (e.g. "command_failed", "maze_failed"); missing = default
+        // OP penalty overrides by name (command_failed, vm_death, fav_death, fav_spotted, wrong_turn, maze_timeout, him_failed);
+        // missing = default (see the penalty table in docs/DATA_FORMATS.md)
         public Dictionary<string, int> penalties { get; set; }
         // Scene id played after winning, empty for none
         public string winSceneId { get; set; }

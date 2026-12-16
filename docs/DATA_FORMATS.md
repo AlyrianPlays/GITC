@@ -43,7 +43,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `activeModules` | `[]` | Module names |
 | `modules` | `[]` | `ModuleConfig` list (below) |
 | `events` | `[]` | `MissionEvent` list: `atSecond`, `type`, `args` (string map) |
-| `penalties` | `{}` | OP penalty overrides by name |
+| `penalties` | `{}` | OP penalty overrides by name (see the penalty table at the end) |
 | `winSceneId` | | Scene played after a win |
 
 ### `ModuleConfig`
@@ -90,5 +90,20 @@ A file: `name`, `text` (list of lines), `hidden`, `unlockFlag`, `setsFlag`, `dis
 ## Save file — `SaveData` (T-2.4)
 Written to `Content/Saves/save.json` by `SaveManager`. Not hand-edited; see `SaveData.cs`.
 
-## OP penalty table (finalized in T-9.3)
-_TBD._
+## OP penalty table
+`Mission.HandleEvent` applies every Operator Point change. To change a cost for one mission, put the name in its `penalties`
+(e.g. `"penalties": { "wrong_turn": 5 }`); that wins over the value in the middle column.
+
+| Name | Default | Charged when |
+|---|---|---|
+| `command_failed` | 10 | A console request ran out of time, whichever module asked |
+| `wrong_turn` | 10 (`MazeConfig.wrongTurnPenalty`) | Wrong turn in a maze |
+| `maze_timeout` | 10 (`MazeConfig.timeoutPenalty`) | A maze was not finished in time |
+| `him_failed` | 10 (`HimConfig.failPenalty`) | Wrong button, or no answer in time, on the HIM |
+| `fav_spotted` | 10 (`FavEnemyDef.damage`) | A non-lethal enemy spotted the agent |
+| `fav_death` | 10 (`FavLevelDef.deathPenalty`) | The agent died in the field (spotted, spikes, pit) |
+| `vm_death` | 10 | The agent died because a vital stayed out of range |
+
+**Double penalty:** a death caused by the vitals fails the Vital Monitor *and* ends the field session, so it costs `vm_death` plus
+`fav_death` (20 by default). With no FAV in the mission only `vm_death` is charged. The console request that came with the critical
+vital is separate: missing it costs `command_failed` as well.

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace GITC.Core
 {
@@ -16,8 +17,16 @@ namespace GITC.Core
         // Seconds left on the clock (counts down while the mission is running)
         public float timeRemaining { get; set; }
         public int operatorPoints { get; set; }
-        // OP cost of a missed command challenge unless the mission's penalties say otherwise
-        public const int DEFAULTCOMMANDPENALTY = 10;
+        //Deprecated: replaced by defaultPenalties (T-9.3)
+        //// OP cost of a missed command challenge unless the mission's penalties say otherwise
+        //public const int DEFAULTCOMMANDPENALTY = 10;
+        // Penalties the mission itself charges, by name. A mission overrides any of these, or the tag of any op_penalty event
+        // (wrong_turn, maze_timeout, him_failed, fav_death, fav_spotted), in MissionDef.penalties. Table: docs/DATA_FORMATS.md.
+        public static readonly Dictionary<string, int> defaultPenalties = new Dictionary<string, int>()
+        {
+            { "command_failed", 10 },
+            { "vm_death", 10 }
+        };
         // OPs cannot be gained above the starting amount
         public int maxOperatorPoints { get; set; }
 
@@ -54,18 +63,37 @@ namespace GITC.Core
                 status = MissionStatus.won;
         }
 
-        // Mission-level reactions to module events (penalty rules grow in T-9.3)
+        // What a named failure costs in this mission: its own override, then the given default
+        public int PenaltyFor(string name, int defaultAmount)
+        {
+            return !string.IsNullOrEmpty(name) && def.penalties.TryGetValue(name, out int custom) ? custom : defaultAmount;
+        }
+
+        private void Charge(string name, int defaultAmount)
+        {
+            operatorPoints = Math.Max(0, operatorPoints - PenaltyFor(name, defaultAmount));
+        }
+
+        // Every Operator Point change of the mission happens here
         private void HandleEvent(ModuleEvent moduleEvent)
         {
             switch (moduleEvent.type)
             {
                 case ModuleEventTypes.op_penalty:
-                    operatorPoints = Math.Max(0, operatorPoints - moduleEvent.amount);
+                    Charge(moduleEvent.tag, moduleEvent.amount);
                     break;
                 case ModuleEventTypes.command_failed:
                     // A command challenge ran out of time (raised by the TIM)
-                    int penalty = def.penalties.TryGetValue("command_failed", out int custom) ? custom : DEFAULTCOMMANDPENALTY;
-                    operatorPoints = Math.Max(0, operatorPoints - penalty);
+                    Charge("command_failed", defaultPenalties["command_failed"]);
+                    break;
+                case ModuleEventTypes.agent_died:
+                    // The FAV charges for its own deaths (op_penalty, fav_death). A death caused by the vitals fails both modules,
+                    // so it costs the VM failure and, if a field session was running, the FAV failure on top.
+                    if (moduleEvent.source != ModuleTypes.vm)
+                        break;
+                    Charge("vm_death", defaultPenalties["vm_death"]);
+                    if (moduleManager.Get(ModuleTypes.fav) is FAVModule fav && fav.isActive)
+                        Charge("fav_death", fav.world.level.deathPenalty);
                     break;
                 case ModuleEventTypes.op_gain:
                     operatorPoints = Math.Min(maxOperatorPoints, operatorPoints + moduleEvent.amount);

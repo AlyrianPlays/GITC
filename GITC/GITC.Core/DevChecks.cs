@@ -434,7 +434,7 @@ namespace GITC.Core
             RunMissionFav(game, lifeMission, lifeFav.world, 0.5f, 0);
             bool vmDropped = lifeFav.world.isAgentDown;
             RunMissionFav(game, lifeMission, lifeFav.world, 2f, 0);
-            System.Diagnostics.Debug.WriteLine("DevChecks FAV vitals death: agent dropped=" + vmDropped + ", OP unchanged=" + (lifeMission.operatorPoints == opsBeforeVmDeath) + ", alive again=" + !lifeFav.world.isAgentDown + ", VM alive=" + !lifeVm.model.isDead + " (expect all True), events: " + lifeSeen.Trim());
+            System.Diagnostics.Debug.WriteLine("DevChecks FAV vitals death: agent dropped=" + vmDropped + ", OP lost=" + (opsBeforeVmDeath - lifeMission.operatorPoints) + " (expect 20)" + ", alive again=" + !lifeFav.world.isAgentDown + ", VM alive=" + !lifeVm.model.isDead + " (expect all True), events: " + lifeSeen.Trim());
             FavLevelDef nearDef = FavLevelDef.Flat(30, 8);
             nearDef.enemies.Add(new FavEnemyDef() { id = "watcher", x = 6, y = 5, patrolFromX = 6, patrolToX = 6, facing = 1 });
             lifeFav.SetWorld(new FavWorld(nearDef));
@@ -545,6 +545,29 @@ namespace GITC.Core
             RunMission(game, himMission, 10f);
             System.Diagnostics.Debug.WriteLine("DevChecks HIM module: locked=" + himLocked + ", maze clock ran underneath=" + mazeRan + ", released after solving with OP kept=" + himReleased + ", steps override=" + himSteps
                 + ", after timeout: failed=" + him.puzzlesFailed + " OP=" + himMission.operatorPoints + " locked=" + himMission.moduleManager.inputLocked + " (expect True, True, True, 6, 1, 20, False), events: " + himSeen.Trim());
+
+            // T-9.3: a vitals death costs the VM failure plus the FAV failure, once; a mission can override any penalty by name
+            string doubleReport = "";
+            foreach (bool overridden in new[] { false, true })
+            {
+                MissionDef doubleDef = new MissionDef() { id = "debug_double", durationSeconds = 120, startingOps = 100 };
+                if (overridden)
+                {
+                    doubleDef.penalties["vm_death"] = 3;
+                    doubleDef.penalties["fav_death"] = 4;
+                    doubleDef.penalties["wrong_turn"] = 1;
+                    doubleDef.penalties["command_failed"] = 0;
+                }
+                Mission doubleMission = new Mission(game, doubleDef);
+                doubleMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.op_penalty, ModuleTypes.lvm, 10, "wrong_turn"));
+                RunMission(game, doubleMission, 0.1f);
+                int afterTurn = doubleMission.operatorPoints;
+                VMModule doubleVm = (VMModule)doubleMission.moduleManager.Get(ModuleTypes.vm);
+                doubleVm.model.onDeath(doubleVm.model.Get(Vitals.sanity));
+                RunMission(game, doubleMission, 4f);
+                doubleReport += "turn -" + (100 - afterTurn) + ", vitals death -" + (afterTurn - doubleMission.operatorPoints) + (overridden ? "" : "; overridden: ");
+            }
+            System.Diagnostics.Debug.WriteLine("DevChecks penalties: " + doubleReport + " (expect -10, -20; -1, -7)");
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
