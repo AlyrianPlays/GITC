@@ -56,3 +56,96 @@
 /processorParam:TextureFormat=Color
 /build:Logo_Swiftail.png
 
+#----------------------------- Audio placeholders ---------------------------#
+# Files still to be made. A listed file that does not exist breaks the build, so each entry stays commented out until
+# the file is in Content/Audio: then remove the "# " in front of its five lines. Full list and formats: docs/ASSETS.md.
+
+# #begin Audio/Sfx_KeyClick.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_KeyClick.wav
+
+# #begin Audio/Sfx_CommandRequest.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_CommandRequest.wav
+
+# #begin Audio/Sfx_CommandOk.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_CommandOk.wav
+
+# #begin Audio/Sfx_CommandFail.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_CommandFail.wav
+
+# #begin Audio/Sfx_OpPenalty.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_OpPenalty.wav
+
+# #begin Audio/Sfx_HimTone1.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_HimTone1.wav
+
+# #begin Audio/Sfx_HimTone2.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_HimTone2.wav
+
+# #begin Audio/Sfx_HimTone3.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_HimTone3.wav
+
+# #begin Audio/Sfx_HimTone4.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_HimTone4.wav
+
+# #begin Audio/Sfx_AgentDown.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_AgentDown.wav
+
+# #begin Audio/Sfx_LowTime.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_LowTime.wav
+
+# #begin Audio/Sfx_MissionWin.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_MissionWin.wav
+
+# #begin Audio/Sfx_MissionLose.wav
+# /importer:WavImporter
+# /processor:SoundEffectProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Sfx_MissionLose.wav
+
+# #begin Audio/Music_Overworld.ogg
+# /importer:OggImporter
+# /processor:SongProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Music_Overworld.ogg
+
+# #begin Audio/Music_Mission.ogg
+# /importer:OggImporter
+# /processor:SongProcessor
+# /processorParam:Quality=Best
+# /build:Audio/Music_Mission.ogg
