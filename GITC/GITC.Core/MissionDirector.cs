@@ -64,7 +64,8 @@ namespace GITC.Core
         {
             float min = source.trigger.minIntervalSeconds;
             float max = Math.Max(min, source.trigger.maxIntervalSeconds);
-            return min + (float)random.NextDouble() * (max - min);
+            // A company that leans on this module gets its events more often
+            return (min + (float)random.NextDouble() * (max - min)) / mission.def.WeightFor(source.module);
         }
 
         // Still dealing with the last request (or, for the vitals, already in trouble)

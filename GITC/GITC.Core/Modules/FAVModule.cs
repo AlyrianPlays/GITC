@@ -20,6 +20,8 @@ namespace GITC.Core
         public int segmentsCompleted { get; set; }
         // Counts down while the agent is down; the agent respawns at zero
         public float respawnSeconds { get; set; }
+        // The company's lean on the field agent (Company.moduleWeights): guards notice the agent this much faster
+        public float alertness { get; set; }
         // Text and countdown for the header after a death or a hit
         private string flashText { get; set; }
         private float flashSeconds { get; set; }
@@ -40,8 +42,9 @@ namespace GITC.Core
         // Heart rate change not yet sent (vital_nudge carries whole tenths)
         private float heartRemainder { get; set; }
 
-        public FAVModule(GITCGame currGame, string levelFile) : base(currGame, ModuleTypes.fav, HudLayout.FAV)
+        public FAVModule(GITCGame currGame, string levelFile, float alertness = 1f) : base(currGame, ModuleTypes.fav, HudLayout.FAV)
         {
+            this.alertness = alertness;
             this.levelFile = string.IsNullOrEmpty(levelFile) ? DEFAULTLEVELFILE : levelFile;
             SetWorld(new FavWorld(LoadLevel(this.levelFile)));
         }
@@ -50,6 +53,7 @@ namespace GITC.Core
         public void SetWorld(FavWorld newWorld)
         {
             world = newWorld;
+            world.alertness = alertness;
             world.onDeath = AgentDied;
             world.onDamaged = AgentHit;
             world.onBarrierTouched = BarrierTouched;

@@ -53,6 +53,13 @@ namespace GITC.Core
             return config == null || config.enabled;
         }
 
+        // The company's lean on a module (1 = normal, also for an unknown company)
+        public float WeightFor(ModuleTypes moduleType)
+        {
+            Company company = CompanyTheme.companies.Find(c => c.id == companyId);
+            return company == null ? 1f : company.WeightFor(moduleType);
+        }
+
         // The mission's settings for a module, null if it has none
         public ModuleConfig ConfigFor(ModuleTypes moduleType)
         {

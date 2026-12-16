@@ -34,7 +34,7 @@ namespace GITC.Core
             //Deprecated: FAV placeholder, replaced by FAVModule (T-8.1)
             //modules.Add(new PlaceholderModule(currGame, ModuleTypes.fav, HudLayout.FAV, Color.Orange));
             ModuleConfig favConfig = def?.modules.Find(m => m.module == "fav");
-            modules.Add(new FAVModule(currGame, favConfig?.favLevelFile));
+            modules.Add(new FAVModule(currGame, favConfig?.favLevelFile, def?.WeightFor(ModuleTypes.fav) ?? 1f));
             ModuleConfig lvmConfig = def?.modules.Find(m => m.module == "lvm");
             modules.Add(new LVMModule(currGame, lvmConfig?.maze ?? new MazeConfig(), lvmConfig?.difficulty ?? 1));
             ModuleConfig vmConfig = def?.modules.Find(m => m.module == "vm");

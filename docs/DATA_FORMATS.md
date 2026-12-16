@@ -26,7 +26,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `logoKey` | string | ContentRegistry texture key |
 | `musicKey` | string | ContentRegistry song key (optional) |
 | `missionFile` | string | Path under `Data/`, e.g. `companies/swiftail.json` |
-| `moduleWeights` | object | Module name → multiplier (default 1.0) |
+| `moduleWeights` | object | Module name → how hard the company leans on it (default 1.0). Random events for that module come that many times as often; for `fav`, guards notice the agent that many times as fast. Scripted events are never changed |
 
 ## `companies/<id>.json` — `CompanyMissions`
 `{ "companyId": "swiftail", "missions": [ MissionDef, ... ] }`

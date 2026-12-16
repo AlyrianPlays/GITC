@@ -629,6 +629,25 @@ namespace GITC.Core
             System.Diagnostics.Debug.WriteLine("DevChecks random events: " + randomGaps + " (expect 14-24 s = interval + 4 s answer time, and 45-90 s + about 5 s), same seed repeats=" + (RandomRun(RandomDef(5), out _) == randomFirst)
                 + ", other seed differs=" + (RandomRun(RandomDef(6), out _) != randomFirst));
 
+            // T-10.3: a company that leans on a module gets more of its events, and its FAV guards are quicker
+            Company leaning = new Company() { id = "debug_lean", moduleWeights = { { "tim", 2f }, { "fav", 1.5f } } };
+            CompanyTheme.companies.Add(leaning);
+            string WeightRun(string companyId)
+            {
+                MissionDef def = RandomDef(5);
+                def.companyId = companyId;
+                RandomRun(def, out string spread);
+                FavWorld watched = new FAVModule(game, null, def.WeightFor(ModuleTypes.fav)).world;
+                FavEnemy guard = watched.enemies[0];
+                watched.agentPosition = new Microsoft.Xna.Framework.Vector2(guard.position.X + guard.facing * 60f, guard.position.Y);
+                watched.graceSeconds = 10f;
+                float seconds = 0f;
+                for (; seconds < 2f && guard.alert < 1f; seconds += 1f / 120f) guard.Update(1f / 120f, watched);
+                return spread + ", spotted in " + seconds.ToString("0.00") + " s";
+            }
+            System.Diagnostics.Debug.WriteLine("DevChecks company weights: normal " + WeightRun("priden") + " | tim x2, fav x1.5: " + WeightRun("debug_lean") + " (expect commands every 9-14 s, spotted in 0.60 then 0.40 s)");
+            CompanyTheme.companies.Remove(leaning);
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

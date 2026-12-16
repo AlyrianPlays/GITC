@@ -32,5 +32,12 @@ namespace GITC.Core
             moduleWeights = new Dictionary<string, float>();
             logoOpacity = 0.2f;
         }
+
+        // How hard this company leans on a module, 1 = normal. Random events come this much more often (MissionDirector) and
+        // FAV guards notice the agent this much faster (FAVModule).
+        public float WeightFor(ModuleTypes moduleType)
+        {
+            return moduleWeights.TryGetValue(moduleType.ToString(), out float weight) && weight > 0f ? weight : 1f;
+        }
     }
 }

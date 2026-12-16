@@ -51,7 +51,7 @@ namespace GITC.Core
             if (touching)
                 alert = 1f;
             else if (seesAgent)
-                alert = Math.Min(1f, alert + dt / Math.Max(0.01f, def.detectSeconds));
+                alert = Math.Min(1f, alert + dt * world.alertness / Math.Max(0.01f, def.detectSeconds));
             else
                 alert = Math.Max(0f, alert - dt / Math.Max(0.01f, def.detectSeconds * 2f));
 

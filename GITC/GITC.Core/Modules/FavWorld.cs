@@ -25,6 +25,8 @@ namespace GITC.Core
         public int moveDirection { get; set; }
         public bool jumpRequested { get; set; }
         public List<FavEnemy> enemies { get; set; }
+        // How fast enemies notice the agent, 1 = as their detectSeconds say, 2 = twice as fast
+        public float alertness { get; set; }
         // Dead agents don't move and can't be seen; FAVModule respawns them
         public bool isAgentDown { get; set; }
         // Seconds left in which no enemy can spot the agent (after a hit, or after a respawn)
@@ -73,6 +75,7 @@ namespace GITC.Core
                 columns = Math.Max(columns, row.Length);
             enemies = new List<FavEnemy>();
             openBarriers = new HashSet<string>();
+            alertness = 1f;
             Respawn();
         }
 
