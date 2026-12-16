@@ -1,0 +1,12 @@
+{
+  // Patrolling enemies in the FAV (FavEnemyDef.spriteId picks another set). Boxes until Content/Sprites/Fav_Guard.png exists.
+  "id": "guard",
+  "textureKey": "fav_guard",
+  "frameWidth": 16,
+  "frameHeight": 20,
+  "scale": 2,
+  "animations": {
+    "Idle_E": { "frames": [ 0, 1 ],       "fps": 2 },
+    "Run_E":  { "frames": [ 4, 5, 6, 7 ], "fps": 8 }
+  }
+}

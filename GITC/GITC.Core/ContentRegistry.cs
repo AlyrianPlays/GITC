@@ -36,6 +36,12 @@ namespace GITC.Core
             // Company logos (key = Company.logoKey in companies.json)
             { "logo_fox", "Logo_Swiftail" }
         };
+        // Art that has not been made yet: the code draws something simple until the file is added (docs/ASSETS.md)
+        public static readonly Dictionary<string, string> optionalTextureManifest = new Dictionary<string, string>()
+        {
+            { "fav_agent", "Sprites/Fav_Agent" },
+            { "fav_guard", "Sprites/Fav_Guard" }
+        };
         public static readonly Dictionary<string, string> fontManifest = new Dictionary<string, string>()
         {
             { DEFAULTFONT, "Fonts/File" }
@@ -107,6 +113,7 @@ namespace GITC.Core
                 Load(textures, kv.Key, kv.Value);
             foreach (KeyValuePair<string, string> kv in fontManifest)
                 Load(fonts, kv.Key, kv.Value);
+            LoadSupplied(textures, optionalTextureManifest, "optional textures");
             LoadSupplied(sounds, soundManifest, "sounds");
             LoadSupplied(songs, songManifest, "songs");
             foreach (KeyValuePair<string, string> kv in effectManifest)

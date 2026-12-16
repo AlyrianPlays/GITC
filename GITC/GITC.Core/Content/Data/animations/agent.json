@@ -1,0 +1,15 @@
+{
+  // The field agent in the FAV. Boxes are drawn until Content/Sprites/Fav_Agent.png exists (layout: docs/ASSETS.md).
+  "id": "agent",
+  "textureKey": "fav_agent",
+  "frameWidth": 16,
+  "frameHeight": 20,
+  "scale": 2,
+  "animations": {
+    "Idle_E": { "frames": [ 0, 1 ],             "fps": 2 },
+    "Run_E":  { "frames": [ 4, 5, 6, 7 ],       "fps": 10 },
+    "Jump_E": { "frames": [ 8 ],                "fps": 1 },
+    "Hide_E": { "frames": [ 12 ],               "fps": 1 },
+    "Dead_E": { "frames": [ 16, 17, 18 ],       "fps": 8, "loop": false }
+  }
+}

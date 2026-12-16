@@ -21,6 +21,8 @@
         public int damage { get; set; }
         // -1 left, 1 right at the start
         public int facing { get; set; }
+        // Animation set under Content/Data/animations/
+        public string spriteId { get; set; }
 
         public FavEnemyDef()
         {
@@ -30,6 +32,7 @@
             lethal = true;
             damage = 10;
             facing = 1;
+            spriteId = "guard";
         }
     }
 }

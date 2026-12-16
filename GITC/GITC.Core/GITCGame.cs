@@ -109,6 +109,7 @@ namespace GITC.Core
         {
             _content = new ContentRegistry(Content, GraphicsDevice);
             _content.LoadAll();
+            DevTools.AddTestSprites(_content, GraphicsDevice);
             _gameFont = _content.GetFont(ContentRegistry.DEFAULTFONT);
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             //Created once and reused every frame (was allocated per frame in Draw)

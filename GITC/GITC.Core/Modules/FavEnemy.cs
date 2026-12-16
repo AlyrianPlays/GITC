@@ -17,6 +17,10 @@ namespace GITC.Core
         // True while the agent is inside the cone this frame (for drawing)
         public bool seesAgent { get; set; }
         public int tileSize { get; set; }
+        // Set by FAVModule; null = no art yet, a box is drawn
+        public AnimatedSprite sprite { get; set; }
+        // Walking right now (not pausing at a patrol end, staring, or standing guard)
+        public bool isWalking { get; set; }
 
         // Enemy box in tiles
         public const float WIDTH = 0.8f;
@@ -56,8 +60,10 @@ namespace GITC.Core
                 alert = Math.Max(0f, alert - dt / Math.Max(0.01f, def.detectSeconds * 2f));
 
             // A suspicious enemy stops and stares; otherwise it keeps patrolling
+            float before = position.X;
             if (alert <= 0f)
                 Patrol(dt);
+            isWalking = position.X != before;
         }
 
         private void Patrol(float dt)

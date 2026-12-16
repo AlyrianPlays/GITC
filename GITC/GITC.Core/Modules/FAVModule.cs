@@ -22,6 +22,8 @@ namespace GITC.Core
         public float respawnSeconds { get; set; }
         // The company's lean on the field agent (Company.moduleWeights): guards notice the agent this much faster
         public float alertness { get; set; }
+        // The agent's art, null until it exists (a box is drawn instead)
+        private AnimatedSprite agentSprite { get; set; }
         // Text and countdown for the header after a death or a hit
         private string flashText { get; set; }
         private float flashSeconds { get; set; }
@@ -45,6 +47,7 @@ namespace GITC.Core
         public FAVModule(GITCGame currGame, string levelFile, float alertness = 1f) : base(currGame, ModuleTypes.fav, HudLayout.FAV)
         {
             this.alertness = alertness;
+            agentSprite = AnimatedSprite.Load(currGame._content, "agent");
             this.levelFile = string.IsNullOrEmpty(levelFile) ? DEFAULTLEVELFILE : levelFile;
             SetWorld(new FavWorld(LoadLevel(this.levelFile)));
         }
@@ -182,9 +185,36 @@ namespace GITC.Core
             else if (!world.isAgentDown)
                 PushHeartRate(dt);
             FollowAgent();
+            UpdateSprites(dt);
             // Intent only lasts one frame; an unfocused FAV gets none, so the agent stops
             world.moveDirection = 0;
             world.jumpRequested = false;
+        }
+
+        // Picks each sprite's animation from what its owner is doing (nothing to do while there is no art)
+        private void UpdateSprites(float dt)
+        {
+            if (agentSprite != null)
+            {
+                string action = world.isAgentDown ? "Dead" : world.isHidden ? "Hide" : !world.isGrounded ? "Jump" : world.agentVelocity.X != 0f ? "Run" : "Idle";
+                agentSprite.Play(Directional(action, world.facing));
+                agentSprite.Update(dt);
+            }
+            foreach (FavEnemy enemy in world.enemies)
+            {
+                // Enemies are new objects after every respawn
+                if (enemy.sprite == null)
+                    enemy.sprite = AnimatedSprite.Load(currGame._content, enemy.def.spriteId);
+                if (enemy.sprite == null)
+                    continue;
+                enemy.sprite.Play(Directional(enemy.isWalking ? "Run" : "Idle", enemy.facing));
+                enemy.sprite.Update(dt);
+            }
+        }
+
+        private static SpriteAnimations Directional(string action, int facing)
+        {
+            return Enum.Parse<SpriteAnimations>(action + (facing >= 0 ? "_E" : "_W"));
         }
 
         // Sends this frame's heart rate pressure to the Vital Monitor (needs one, with the agent still alive on it)
@@ -305,7 +335,13 @@ namespace GITC.Core
 
             // Agent: a box; hidden agents crouch and dim; a downed agent lies flat and blinks
             Vector2 a = world.agentPosition;
-            if (world.isAgentDown)
+            if (agentSprite != null)
+            {
+                // Dimmed while hidden, flickering during the grace period after a hit
+                if (world.graceSeconds <= 0f || world.isAgentDown || (int)(elapsedSeconds * 10) % 2 == 0)
+                    agentSprite.Draw(spriteBatch, ToScreen(a.X + world.agentWidth / 2f, a.Y + world.agentHeight), world.isHidden ? Color.White * 0.5f : Color.White);
+            }
+            else if (world.isAgentDown)
             {
                 if ((int)(elapsedSeconds * 6) % 2 == 0)
                     spriteBatch.Draw(px, ScreenRect(a.X - world.agentHeight * 0.3f, a.Y + world.agentHeight - world.agentWidth * 0.6f, world.agentHeight, world.agentWidth * 0.6f), Color.Red);
@@ -358,9 +394,14 @@ namespace GITC.Core
             }
 
             Vector2 p = enemy.position;
-            spriteBatch.Draw(px, ScreenRect(p.X, p.Y, enemy.width, enemy.height), enemyColor);
-            float eyeX = enemy.facing > 0 ? p.X + enemy.width * 0.6f : p.X + enemy.width * 0.1f;
-            spriteBatch.Draw(px, ScreenRect(eyeX, p.Y + enemy.height * 0.15f, enemy.width * 0.3f, 3f), Color.Yellow);
+            if (enemy.sprite != null)
+                enemy.sprite.Draw(spriteBatch, ToScreen(p.X + enemy.width / 2f, p.Y + enemy.height), Color.White);
+            else
+            {
+                spriteBatch.Draw(px, ScreenRect(p.X, p.Y, enemy.width, enemy.height), enemyColor);
+                float eyeX = enemy.facing > 0 ? p.X + enemy.width * 0.6f : p.X + enemy.width * 0.1f;
+                spriteBatch.Draw(px, ScreenRect(eyeX, p.Y + enemy.height * 0.15f, enemy.width * 0.3f, 3f), Color.Yellow);
+            }
 
             // ? while it is growing suspicious, ! when it is about to spot the agent
             if (enemy.alert > 0f)

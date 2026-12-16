@@ -104,6 +104,31 @@ namespace GITC.Core
             }
         }
 
+        // GITC_DEVSPRITES=1: stand-in sheets for the agent and guards, to see the animation code work before there is art.
+        // Each 16x20 frame is a figure with its frame number as a row of dots on its chest.
+        public static void AddTestSprites(ContentRegistry content, GraphicsDevice device)
+        {
+            if (Environment.GetEnvironmentVariable("GITC_DEVSPRITES") != "1")
+                return;
+            foreach ((string key, Color body) sheet in new[] { ("fav_agent", Color.CornflowerBlue), ("fav_guard", Color.IndianRed) })
+            {
+                Color[] pixels = new Color[64 * 100];
+                for (int frame = 0; frame < 20; frame++)
+                    for (int x = 0; x < 16; x++)
+                        for (int y = 0; y < 20; y++)
+                        {
+                            bool lying = frame >= 16, crouched = frame == 12;
+                            bool isBody = lying ? y >= 15 : x >= 4 && x < 12 && y >= (crouched ? 10 : 2) && (y < 16 || (x + frame) % 4 < 2);
+                            bool isEye = !lying && y == (crouched ? 12 : 5) && x >= 9 && x < 12;
+                            bool isDot = !lying && !crouched && y == 10 && x >= 4 && x - 4 < frame % 4 * 2 && x % 2 == 0;
+                            pixels[(frame / 4 * 20 + y) * 64 + frame % 4 * 16 + x] = isEye || isDot ? Color.Yellow : isBody ? sheet.body : Color.Transparent;
+                        }
+                Texture2D texture = new Texture2D(device, 64, 100);
+                texture.SetData(pixels);
+                content.textures[sheet.key] = texture;
+            }
+        }
+
         public static KeyboardState GetKeyboard()
         {
             if (!isScripted)
