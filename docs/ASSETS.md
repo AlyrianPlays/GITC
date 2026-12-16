@@ -1,7 +1,78 @@
-# Assets: audio
+# Assets
 
-How to add sounds and music. (Sprites and animations are further down.) Everything goes through two places: the content
-project `GITC/GITC.Core/Content/GITC.mgcb`, which builds the file, and `ContentRegistry`, which gives it the key the code uses.
+How to add art, sounds and music. Everything goes through two places: the content project `GITC/GITC.Core/Content/GITC.mgcb`,
+which builds the file, and `ContentRegistry`, which gives it the key the code uses.
+
+Missing files never stop the game: sounds stay silent, characters are drawn as boxes, icons are left out, and any other
+missing picture becomes a magenta checkerboard.
+
+# Pictures
+
+## Pixel-art rules
+
+- Draw at the art's own size and let the game enlarge it by a **whole number**. The game samples with
+  `SamplerState.PointClamp`, so whole multiples stay crisp and anything else gets uneven pixels.
+- The usual scale is **x4**. Exceptions: the field agent's world is **x2** (its characters are only 40 px tall on screen), and
+  the logos, which are exported at 6 or 8 px per art pixel and drawn at 4, 5 or 7.
+- PNG with transparency, no anti-aliased edges, no colour key. Colours for anything company-related come from the NES palette (`docs/THEMING.md`).
+- Art that the game tints (icons, HUD overlay) is drawn in **white**.
+- `.mgcb` settings for every picture: `TextureImporter` / `TextureProcessor`, `ColorKeyEnabled=False`, `GenerateMipmaps=False`,
+  `PremultiplyAlpha=True`, `ResizeToPowerOfTwo=False`, `TextureFormat=Color`. Copy the `Logo_Swiftail.png` block.
+
+## Names and slots
+
+| Key | File | Size | Used for |
+|---|---|---|---|
+| `logo_*` (8) | `Logo_<Company>.png` | 64x64 art | Behind the console, overworld panel, scene portraits. All eight are in |
+| `fav_agent` | `Sprites/Fav_Agent.png` | 64x100 sheet | Field agent. **Not made yet** |
+| `fav_guard` | `Sprites/Fav_Guard.png` | 64x40 sheet | Patrolling guards. **Not made yet** |
+| `icon_heart_rate`, `icon_sanity`, `icon_temperature` | `Sprites/Icon_HeartRate.png`, `Icon_Sanity.png`, `Icon_Temperature.png` | 16x16, white | Vital Monitor, drawn x4 and tinted by state. **Not made yet** |
+
+A scene portrait is any key from `ContentRegistry.textureManifest`, drawn 256x256: draw portraits at 64x64.
+
+To add one of the missing pictures: put the file in `Content/Sprites/`, add its block to `GITC.mgcb`, build. The keys are already
+in `ContentRegistry.optionalTextureManifest`. `GITC_DEVSPRITES=1` fills these slots with generated stand-ins.
+
+## Sprite sheets
+
+Frames all have the same size and are numbered from 0, left to right, then down. With a 64 px wide sheet of 16x20 frames:
+
+```
+ 0  1  2  3     idle (0-1)
+ 4  5  6  7     run (4-7)
+ 8  9 10 11     jump (8)
+12 13 14 15     hide (12)
+16 17 18 19     dead (16-18)
+```
+
+- The character stands on the **bottom edge** of its frame, centred: the game lines up that point with the ground.
+- The agent's collision box is about 14x34 px on screen (0.6 x 1.4 tiles of 24 px), so 7x17 art pixels standing in the middle of the 16x20 frame.
+- Draw the character facing **right**. The left-facing version is mirrored automatically unless the sheet has its own.
+
+## Animations
+
+`Content/Data/animations/<id>.json`:
+
+```json
+{
+  "id": "agent",
+  "textureKey": "fav_agent",
+  "frameWidth": 16,
+  "frameHeight": 20,
+  "scale": 2,
+  "animations": {
+    "Idle_E": { "frames": [ 0, 1 ],       "fps": 2 },
+    "Run_E":  { "frames": [ 4, 5, 6, 7 ], "fps": 10 },
+    "Dead_E": { "frames": [ 16, 17, 18 ], "fps": 8, "loop": false }
+  }
+}
+```
+
+Names come from the `SpriteAnimations` enum: `Idle`, `Run`, `Jump`, `Hide`, `Dead`, each with `_E` (right) or `_W` (left).
+`loop: false` stops on the last frame. A different-looking guard is a new file here plus `"spriteId": "<id>"` on the enemy in
+its level (`docs/DATA_FORMATS.md`).
+
+# Audio
 
 **No audio file exists yet.** Every key below is already wired up in the code and stays silent until its file is added.
 
