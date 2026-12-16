@@ -47,6 +47,9 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `penalties` | `{}` | OP penalty overrides by name (see the penalty table at the end) |
 | `winSceneId` | | Scene played after a win |
 
+`companies/debug.json` holds test missions (one per module, plus everything at once). The hidden console command `mission <id>` starts
+those or any other mission; ids starting with `debug` are never written to the save.
+
 ### `MissionEvent`
 `{ "atSecond": 20, "type": "command_required", "args": { "command": "ping relay", "seconds": 10 } }`. Fired by `MissionDirector` when the
 mission clock has run for `atSecond` seconds. Argument values can be text, numbers or true/false. An unknown type is logged and skipped.

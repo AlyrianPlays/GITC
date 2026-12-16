@@ -1,0 +1,50 @@
+{
+  //TESTING: started with the hidden console command `mission <id>`. One module each, plus everything at once.
+  // Ids starting with "debug" are never written to the save.
+  "companyId": "",
+  "missions": [
+    {
+      "id": "debug_tim", "companyId": "swiftail", "name": "TIM test", "description": "Console requests only",
+      "durationSeconds": 90, "startingOps": 50, "activeModules": [ "tim" ],
+      "modules": [ { "module": "tim", "random": { "minIntervalSeconds": 4, "maxIntervalSeconds": 8, "firstAfterSeconds": 2, "seconds": 10, "commands": [ "ping relay", "sync clock", "flush cache" ] } } ]
+    },
+    {
+      "id": "debug_fav", "companyId": "swiftail", "name": "FAV test", "description": "Field agent only",
+      "durationSeconds": 180, "startingOps": 100, "activeModules": [ "fav" ]
+    },
+    {
+      "id": "debug_lvm", "companyId": "swiftail", "name": "LVM test", "description": "Back-to-back mazes",
+      "durationSeconds": 180, "startingOps": 100, "activeModules": [ "lvm" ],
+      "modules": [ { "module": "lvm", "random": { "minIntervalSeconds": 3, "firstAfterSeconds": 1, "seconds": 45 } } ]
+    },
+    {
+      "id": "debug_vm", "companyId": "swiftail", "name": "VM test", "description": "Vitals under constant pressure",
+      "durationSeconds": 120, "startingOps": 100, "activeModules": [ "vm" ],
+      "modules": [
+        { "module": "vm", "random": { "minIntervalSeconds": 5, "maxIntervalSeconds": 9, "firstAfterSeconds": 2, "events": [
+          { "type": "vital_nudge", "args": { "vital": "heart_rate", "amount": 45 } },
+          { "type": "vital_nudge", "args": { "vital": "heart_rate", "amount": -25 } },
+          { "type": "vital_nudge", "args": { "vital": "sanity", "amount": -65 } },
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": 2.5 } },
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": -2.5 } } ] } }
+      ]
+    },
+    {
+      "id": "debug_him", "companyId": "swiftail", "name": "HIM test", "description": "A takeover every few seconds",
+      "durationSeconds": 120, "startingOps": 100, "activeModules": [ "him" ],
+      "modules": [ { "module": "him", "him": { "allowReplay": true }, "random": { "minIntervalSeconds": 3, "firstAfterSeconds": 2 } } ]
+    },
+    {
+      "id": "debug_all", "companyId": "swiftail", "name": "Everything", "description": "All modules, busy",
+      "durationSeconds": 180, "startingOps": 100,
+      "modules": [
+        { "module": "tim", "random": { "minIntervalSeconds": 20, "maxIntervalSeconds": 35, "seconds": 10, "commands": [ "ping relay", "sync clock", "flush cache" ] } },
+        { "module": "lvm", "random": { "minIntervalSeconds": 30, "maxIntervalSeconds": 50, "seconds": 45 } },
+        { "module": "vm", "random": { "minIntervalSeconds": 25, "maxIntervalSeconds": 45, "events": [
+          { "type": "vital_nudge", "args": { "vital": "sanity", "amount": -65 } },
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": 2.5 } } ] } },
+        { "module": "him", "him": { "minIntervalSeconds": 45, "maxIntervalSeconds": 90 } }
+      ]
+    }
+  ]
+}

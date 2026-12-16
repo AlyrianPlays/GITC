@@ -14,5 +14,7 @@
   { "name": "warm",      "scope": "mission", "cooldownSeconds": 6, "description": "Raise the agent's body temperature" },
   { "name": "cool",      "scope": "mission", "cooldownSeconds": 6, "description": "Lower the agent's body temperature" },
   // Hidden command, declared but not implemented yet (shows the friendly message)
-  { "name": "whispers",  "hidden": true, "description": "..." }
+  { "name": "whispers",  "hidden": true, "description": "..." },
+  //TESTING: start any mission from its id
+  { "name": "mission",   "hidden": true, "description": "Start a mission by id" }
 ]

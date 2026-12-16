@@ -80,15 +80,22 @@ namespace GITC.Core
             //TESTING: env var GITC_DEBUGSECONDS shortens the mission so the end screens can be reached without keys
             if (int.TryParse(Environment.GetEnvironmentVariable("GITC_DEBUGSECONDS"), out int debugSeconds))
                 debugDef.durationSeconds = debugSeconds;
-            currMission = new Mission(currGame, debugDef);
-            missionReported = false;
-            currentTheme = currMission.theme;
+            StartMission(debugDef);
             //TESTING: env var GITC_DEBUGCHALLENGE=1 raises a 30 s command challenge at the start so the banner can be seen without keys
             if (Environment.GetEnvironmentVariable("GITC_DEBUGCHALLENGE") == "1")
                 currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.command_required, ModuleTypes.fav, 30, "unlock barrier"));
             //TESTING: env var GITC_DEBUGMAZE=1 raises a 60 s maze request at the start
             if (Environment.GetEnvironmentVariable("GITC_DEBUGMAZE") == "1")
                 currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.maze_required, ModuleTypes.pm, 60));
+        }
+
+        // Replaces whatever is running with a fresh run of a mission
+        public void StartMission(MissionDef def)
+        {
+            currMission = new Mission(currGame, def);
+            missionReported = false;
+            currentTheme = currMission.theme;
+            currentGameState = GameStates.play;
         }
 
         private void ReturnToOverworld()
@@ -154,10 +161,7 @@ namespace GITC.Core
                 case GameStates.overworld:
                     //TESTING, REMOVE AFTER: Enter restarts the debug mission until the real overworld exists (T-11.1)
                     if (input.Pressed(KeyBinds.confirm))
-                    {
                         StartDebugMission();
-                        currentGameState = GameStates.play;
-                    }
                     break;
                 case GameStates.interact:
                     break;

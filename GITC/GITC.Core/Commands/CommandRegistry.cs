@@ -24,6 +24,7 @@ namespace GITC.Core
             lastUsed = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             BuiltinCommands.Register(this);
             VitalCommands.Register(this);
+            DebugCommands.Register(this);
         }
 
         // Command by name or alias, case-insensitive; null if the data does not define it
