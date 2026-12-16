@@ -57,6 +57,7 @@ namespace GITC.Core
             world.onDeath = AgentDied;
             world.onDamaged = AgentHit;
             world.onBarrierTouched = BarrierTouched;
+            world.onJump = () => currGame.audio?.Play("fav_jump", 0.7f, 0.05f);
             respawnSeconds = 0f;
             FollowAgent();
         }
@@ -156,7 +157,12 @@ namespace GITC.Core
             if (input.Pressed(KeyBinds.fav_jump))
                 world.jumpRequested = true;
             if (input.Pressed(KeyBinds.fav_hide))
+            {
+                bool wasHidden = world.isHidden;
                 world.ToggleHide();
+                if (world.isHidden != wasHidden)
+                    currGame.audio?.Play("fav_hide", 0.7f);
+            }
         }
 
         public override void Update(GameTime gameTime)

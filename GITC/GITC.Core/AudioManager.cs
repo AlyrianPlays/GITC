@@ -26,12 +26,42 @@ namespace GITC.Core
 
         public const float FADESECONDS = 0.8f;
 
+        // Sounds for events on the module queue; him_ended depends on how it ended, so it uses its tag as well
+        private static readonly Dictionary<string, string> eventSounds = new Dictionary<string, string>()
+        {
+            { "command_required", "command_request" },
+            { "command_satisfied", "command_ok" },
+            { "command_failed", "command_fail" },
+            { "op_penalty", "op_penalty" },
+            { "op_gain", "op_gain" },
+            { "him_started", "him_start" },
+            { "him_ended:success", "him_ok" },
+            { "him_ended:failed", "him_fail" },
+            { "maze_required", "maze_request" },
+            { "maze_failed", "maze_fail" },
+            { "maze_completed", "maze_done" },
+            { "agent_died", "agent_down" },
+            { "vital_critical", "vital_alarm" }
+        };
+
+        //TESTING: what would have been played while muted, for the self-checks
+        public List<string> mutedLog { get; set; }
+
         public AudioManager(GITCGame currGame)
         {
             this.currGame = currGame;
             random = new Random();
             wantedMusic = "";
             playingMusic = "";
+            mutedLog = new List<string>();
+        }
+
+        // The sound of something happening in a mission, if it has one
+        public void PlayEvent(ModuleEvent moduleEvent)
+        {
+            string name = moduleEvent.type.ToString();
+            if (eventSounds.TryGetValue(name, out string key) || eventSounds.TryGetValue(name + ":" + moduleEvent.tag, out key))
+                Play(key);
         }
 
         private float Level(ISettings setting)
@@ -42,6 +72,8 @@ namespace GITC.Core
         // volume 0-1 on top of the settings; pitchVariation 0-1 bends each play randomly up or down by up to that many octaves
         public void Play(string key, float volume = 1f, float pitchVariation = 0f)
         {
+            if (isMuted)
+                mutedLog.Add(key);
             if (isMuted || isBroken)
                 return;
             float level = MathHelper.Clamp(volume, 0f, 1f) * Level(ISettings.volume_master) * Level(ISettings.volume_sfx);

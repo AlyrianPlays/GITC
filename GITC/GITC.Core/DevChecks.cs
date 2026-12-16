@@ -729,6 +729,20 @@ namespace GITC.Core
             audio.PlayMusic("");
             for (int i = 0; i < 12; i++) audio.Update(0.1f);
 
+            // T-12.3: what each event asks the audio manager for, and that every key asked for is in the manifest
+            List<string> heard = game.audio.mutedLog;
+            List<string> unknownSounds = heard.FindAll(k => !ContentRegistry.soundManifest.ContainsKey(k) && k != "no_such_sound");
+            heard.Clear();
+            Mission noisy = new Mission(game, new MissionDef() { id = "debug_noisy", durationSeconds = 12, startingOps = 100 });
+            noisy.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.command_required, ModuleTypes.pm, 1, "ping"));
+            noisy.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm, 2));
+            ((FAVModule)noisy.moduleManager.Get(ModuleTypes.fav)).world.Update(0.5f);
+            ((FAVModule)noisy.moduleManager.Get(ModuleTypes.fav)).world.jumpRequested = true;
+            RunMission(game, noisy, 12f);
+            Dictionary<string, int> heardCounts = new Dictionary<string, int>();
+            foreach (string k in heard) heardCounts[k] = heardCounts.TryGetValue(k, out int n) ? n + 1 : 1;
+            System.Diagnostics.Debug.WriteLine("DevChecks sounds: " + string.Join(", ", System.Linq.Enumerable.Select(heardCounts, kv => kv.Key + " x" + kv.Value)) + " (expect request, him start, 2 tones, command fail, jump, 10 ticks), unknown keys so far=" + string.Join(",", unknownSounds));
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

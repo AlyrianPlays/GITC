@@ -27,8 +27,7 @@ namespace GITC.Core
         public CommandRegistry commandRegistry { get; set; }
         // Commands the player has been told to type, with their countdowns
         public List<CommandChallenge> challenges { get; set; }
-        // Called for every key the player types into the console: the character, '\b' for Backspace, '\n' for Enter.
-        // Audio hooks in here (Phase 12).
+        // Called for every key the player types into the console: the character, '\b' for Backspace, '\n' for Enter
         public Action<char> onKeyTyped { get; set; }
         // Cursor blinks twice a second and restarts solid whenever the player types
         private double totalSeconds { get; set; }
@@ -158,6 +157,7 @@ namespace GITC.Core
         private void KeyTyped(char key)
         {
             lastTypedSeconds = totalSeconds;
+            currGame.audio?.Play("key_click", 0.5f, 0.1f);
             onKeyTyped?.Invoke(key);
         }
 

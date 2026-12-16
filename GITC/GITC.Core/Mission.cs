@@ -82,6 +82,7 @@ namespace GITC.Core
         // Every Operator Point change of the mission happens here
         private void HandleEvent(ModuleEvent moduleEvent)
         {
+            currGame.audio?.PlayEvent(moduleEvent);
             switch (moduleEvent.type)
             {
                 case ModuleEventTypes.op_penalty:

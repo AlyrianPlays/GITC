@@ -109,6 +109,7 @@ namespace GITC.Core
             Point next = new Point(playerCell.X + MazeGenerator.OffsetX(direction), playerCell.Y + MazeGenerator.OffsetY(direction));
             playerCell = next;
             path.Add(next);
+            currGame.audio?.Play("maze_move", 0.6f);
 
             if (!maze.solutionSet.Contains(next))
             {

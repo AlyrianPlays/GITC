@@ -399,6 +399,7 @@ namespace GITC.Core
             if (currMission.status != MissionStatus.running && !missionReported)
             {
                 missionReported = true;
+                currGame.audio?.Play(currMission.status == MissionStatus.won ? "mission_win" : "mission_lose");
                 //Debug missions never touch the real save
                 if (!currMission.def.id.StartsWith("debug"))
                     openedMissions = saveManager.OnMissionEnded(currMission.def.id, currMission.status == MissionStatus.won, currMission.operatorPoints, currMission.def.unlocks);

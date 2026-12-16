@@ -69,6 +69,7 @@ namespace GITC.Core
                     seed = config.seed
                 };
             puzzle = new HimPuzzle(puzzleConfig);
+            puzzle.onTone = q => currGame.audio?.Play("him_tone_" + ((int)q + 1));
             flashSeconds = 0f;
             if (manager != null)
                 manager.inputLocked = true;

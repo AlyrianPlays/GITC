@@ -59,14 +59,16 @@ namespace GITC.Core
             {
                 selectedIndex = (selectedIndex + direction + items.Count) % items.Count;
                 if (items[selectedIndex].isEnabled)
-                    return;
+                    break;
             }
+            currGame.audio?.Play("menu_move", 0.6f);
         }
 
         private void Use(MenuItem item)
         {
             if (!item.isEnabled)
                 return;
+            currGame.audio?.Play("menu_select");
             if (item.activate != null)
                 item.activate();
             else

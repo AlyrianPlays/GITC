@@ -11,6 +11,8 @@ namespace GITC.Core
         // Pill text is drawn at this scale of the console font
         public float textScale { get; set; }
         private double totalSeconds { get; set; }
+        // Whole seconds left on the clock at the last update
+        private int lastTick { get; set; }
 
         public const float LOWOPFRACTION = 0.25f;
         public const float LOWTIMESECONDS = 10f;
@@ -25,6 +27,12 @@ namespace GITC.Core
         public override void Update(GameTime gameTime)
         {
             totalSeconds = gameTime.TotalGameTime.TotalSeconds;
+
+            // One tick for each of the last seconds
+            int secondsLeft = (int)Math.Ceiling(mission.timeRemaining);
+            if (secondsLeft != lastTick && secondsLeft > 0 && secondsLeft <= LOWTIMESECONDS)
+                currGame.audio?.Play("low_time");
+            lastTick = secondsLeft;
         }
 
         public override void HandleInput(InputManager input)

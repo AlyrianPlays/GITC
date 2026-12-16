@@ -36,6 +36,8 @@ namespace GITC.Core
         // Called once when the agent dies (cause: spotted, spikes, pit ...) and when a non-lethal enemy spots it
         public Action<string> onDeath { get; set; }
         public Action<FavEnemy> onDamaged { get; set; }
+        // Called when a jump leaves the ground
+        public Action onJump { get; set; }
         // Barriers the TIM has opened (they stay open through deaths), the one waiting on a command, and the wait before a retry
         public HashSet<string> openBarriers { get; set; }
         public string requestedBarrier { get; set; }
@@ -222,6 +224,7 @@ namespace GITC.Core
                 isGrounded = false;
                 // One press, one jump
                 jumpRequested = false;
+                onJump?.Invoke();
             }
             v.Y = Math.Min(v.Y + GRAVITY * tileSize * dt, MAXFALLSPEED * tileSize);
             agentVelocity = v;
