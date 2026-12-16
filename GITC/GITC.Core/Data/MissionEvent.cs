@@ -24,6 +24,14 @@ namespace GITC.Core
             return args.TryGetValue(name, out string value) ? value : "";
         }
 
+        // Text the player reads: the current language's version, else English, else the plain text
+        public string TextArg(string name)
+        {
+            if (args.TryGetValue(name + "." + Loc.language, out string own) || args.TryGetValue(name + "." + Loc.FALLBACKLANGUAGE, out own))
+                return own;
+            return Arg(name);
+        }
+
         public float NumberArg(string name, float fallback = 0f)
         {
             return float.TryParse(Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out float value) ? value : fallback;

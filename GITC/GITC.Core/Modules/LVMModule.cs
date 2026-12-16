@@ -188,16 +188,16 @@ namespace GITC.Core
             // Standing by: no maze until the mission asks for one
             if (!isChallengeActive)
             {
-                spriteBatch.DrawString(font, "LIDAR  STANDING BY" + (isFocused ? "  [FOCUS]" : ""),
+                spriteBatch.DrawString(font, Loc.Get("Lvm_Standby") + focusTag,
                                        new Vector2(region.X + MARGIN, region.Y + MARGIN / 2), wallColor * 0.6f);
-                spriteBatch.DrawString(font, "NO VALIDATION REQUESTED", new Vector2(region.X + MARGIN, region.Center.Y), wallColor * 0.35f);
+                spriteBatch.DrawString(font, Loc.Get("Lvm_None"), new Vector2(region.X + MARGIN, region.Center.Y), wallColor * 0.35f);
                 if (flashSeconds > 0f)
                     spriteBatch.Draw(px, region, (flashGood ? Color.Lime : Color.Red) * (0.35f * flashSeconds / FLASHSECONDS));
                 return;
             }
 
             // Header: size and the countdown (flashes red in the last 3 s)
-            spriteBatch.DrawString(font, "LIDAR  " + maze.width + "x" + maze.height + (isFocused ? "  [FOCUS]" : ""),
+            spriteBatch.DrawString(font, Loc.Format("Lvm_Header", maze.width, maze.height) + focusTag,
                                    new Vector2(region.X + MARGIN, region.Y + MARGIN / 2), wallColor);
             bool urgent = timeRemaining <= 3f && (int)(elapsedSeconds * 4) % 2 == 0;
             string clock = Math.Ceiling(timeRemaining) + "s";

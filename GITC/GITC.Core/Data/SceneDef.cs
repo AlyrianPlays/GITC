@@ -6,7 +6,7 @@ namespace GITC.Core
     internal class SceneDef
     {
         public string id { get; set; }
-        public string title { get; set; }
+        public LocalizedText title { get; set; }
         public List<SceneLine> lines { get; set; }
         // Scene id that follows this one, empty to return to the overworld
         public string nextSceneId { get; set; }

@@ -35,6 +35,7 @@ namespace GITC.Core
         public bool isPlaying { get { return scene != null; } }
 
         private SceneLine currLine { get { return scene.lines[lineIndex]; } }
+        private string currText { get { return currLine.text.ToString(); } }
 
         private SaveManager saveManager { get { return currGame.currGameState.saveManager; } }
 
@@ -96,10 +97,10 @@ namespace GITC.Core
         // Finishes the line being typed, or goes on to the next one
         public void Advance()
         {
-            if (typedChars < currLine.text.Length)
+            if (typedChars < currText.Length)
             {
                 delaySeconds = 0f;
-                typedChars = currLine.text.Length;
+                typedChars = currText.Length;
             }
             else
                 NextLine();
@@ -126,7 +127,7 @@ namespace GITC.Core
             if (delaySeconds > 0f)
                 delaySeconds -= dt;
             else
-                typedChars = Math.Min(currLine.text.Length, typedChars + CHARSPERSECOND * dt);
+                typedChars = Math.Min(currText.Length, typedChars + CHARSPERSECOND * dt);
         }
 
         // Call with no SpriteBatch open
@@ -158,7 +159,7 @@ namespace GITC.Core
             for (int i = lineIndex; i >= 0; i--)
             {
                 SceneLine line = scene.lines[i];
-                string text = i == lineIndex ? line.text.Substring(0, (int)typedChars) : line.text;
+                string text = i == lineIndex ? currText.Substring(0, Math.Min(currText.Length, (int)typedChars)) : line.text.ToString();
                 List<string> rows = TextTools.WordWrap(text, maxChars);
                 bool hasSpeaker = !string.IsNullOrEmpty(line.speaker);
                 int top = bottom - (rows.Count + (hasSpeaker ? 1 : 0)) * lineHeight;
@@ -168,7 +169,7 @@ namespace GITC.Core
                 int y = top;
                 if (hasSpeaker)
                 {
-                    spriteBatch.DrawString(font, line.speaker.ToUpper(), new Vector2(textX, y), speakerColor * fade, 0f, Vector2.Zero, TEXTSCALE, SpriteEffects.None, 0f);
+                    spriteBatch.DrawString(font, line.speaker.ToString().ToUpper(), new Vector2(textX, y), speakerColor * fade, 0f, Vector2.Zero, TEXTSCALE, SpriteEffects.None, 0f);
                     y += lineHeight;
                 }
                 foreach (string row in rows)
@@ -179,9 +180,8 @@ namespace GITC.Core
                 bottom = top - lineHeight / 2;
             }
 
-            if (typedChars >= currLine.text.Length && elapsedSeconds % 1.0 < 0.6)
-                //TODO: localize
-                spriteBatch.DrawString(font, "Enter: continue    Esc: skip", new Vector2(screen.X + MARGIN, screen.Bottom - 40), Color.Gray);
+            if (typedChars >= currText.Length && elapsedSeconds % 1.0 < 0.6)
+                spriteBatch.DrawString(font, Loc.Get("Scene_Hint"), new Vector2(screen.X + MARGIN, screen.Bottom - 40), Color.Gray);
             spriteBatch.End();
         }
     }

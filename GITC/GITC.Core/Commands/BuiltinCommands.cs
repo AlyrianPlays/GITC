@@ -21,12 +21,12 @@ namespace GITC.Core
         // Hidden example commands (T-11.5). The text is a placeholder until the story content is written.
         private static string[] Whispers(CommandContext context)
         {
-            return new[] { "[placeholder] Something answers, too quietly to make out." };
+            return new[] { Loc.Get("Cmd_Whispers") };
         }
 
         private static string[] WhoAmI(CommandContext context)
         {
-            return new[] { "[placeholder] OPERATOR FILE", "[placeholder] Name: withheld. Employer: Whiteout." };
+            return new[] { Loc.Get("Cmd_WhoAmI1"), Loc.Get("Cmd_WhoAmI2") };
         }
 
         // echo <text>: prints the text back
@@ -54,15 +54,15 @@ namespace GITC.Core
         {
             List<string> entries = context.fileSystem.List(context.rawArgs);
             if (entries == null)
-                return new[] { "No such directory: " + context.rawArgs };
-            return entries.Count == 0 ? new[] { "(empty)" } : entries.ToArray();
+                return new[] { Loc.Format("Cmd_NoDir", context.rawArgs) };
+            return entries.Count == 0 ? new[] { Loc.Get("Cmd_EmptyDir") } : entries.ToArray();
         }
 
         // changedir [path]: moves and prints the new path; with no path just prints where you are
         private static string[] ChangeDir(CommandContext context)
         {
             if (!context.fileSystem.ChangeDir(context.rawArgs))
-                return new[] { "No such directory: " + context.rawArgs };
+                return new[] { Loc.Format("Cmd_NoDir", context.rawArgs) };
             return new[] { context.fileSystem.CurrentPath };
         }
 
@@ -70,10 +70,10 @@ namespace GITC.Core
         private static string[] Read(CommandContext context)
         {
             if (context.rawArgs.Length == 0)
-                return new[] { "Usage: read <file>" };
+                return new[] { Loc.Get("Cmd_UsageRead") };
             List<string> text = context.fileSystem.Read(context.rawArgs);
             if (text == null)
-                return new[] { "File not found: " + context.rawArgs };
+                return new[] { Loc.Format("Cmd_NoFile", context.rawArgs) };
             return text.ToArray();
         }
 

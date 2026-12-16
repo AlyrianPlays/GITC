@@ -7,7 +7,7 @@ namespace GITC.Core
     {
         public string name { get; set; }
         public List<string> aliases { get; set; }
-        public string description { get; set; }
+        public LocalizedText description { get; set; }
         // Hidden commands are left out of `help` until discovered (the first successful use)
         public bool hidden { get; set; }
         // Test commands: never count as a discovery

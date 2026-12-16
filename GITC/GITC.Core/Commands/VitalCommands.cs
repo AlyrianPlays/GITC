@@ -10,15 +10,15 @@ namespace GITC.Core
     {
         public static void Register(CommandRegistry registry)
         {
-            registry.handlers["calm"] = context => Apply(context, "Calming signal sent.",
+            registry.handlers["calm"] = context => Apply(context, "Cmd_Calm",
                 (Vitals.heart_rate, -300));
-            registry.handlers["reassure"] = context => Apply(context, "Reassuring the agent.",
+            registry.handlers["reassure"] = context => Apply(context, "Cmd_Reassure",
                 (Vitals.sanity, 200));
-            registry.handlers["stimulate"] = context => Apply(context, "Stimulant sent.",
+            registry.handlers["stimulate"] = context => Apply(context, "Cmd_Stimulate",
                 (Vitals.heart_rate, 300));
-            registry.handlers["warm"] = context => Apply(context, "Heating the suit.",
+            registry.handlers["warm"] = context => Apply(context, "Cmd_Warm",
                 (Vitals.temperature, 15));
-            registry.handlers["cool"] = context => Apply(context, "Cooling the suit.",
+            registry.handlers["cool"] = context => Apply(context, "Cmd_Cool",
                 (Vitals.temperature, -15));
         }
 
@@ -37,19 +37,19 @@ namespace GITC.Core
             }
         }
 
-        // Sends one vital_nudge per change (amounts in tenths of a unit, see VitalsModel.NUDGEUNIT)
-        private static string[] Apply(CommandContext context, string message, params (Vitals vital, int tenths)[] changes)
+        // Sends one vital_nudge per change (amounts in tenths of a unit, see VitalsModel.NUDGEUNIT) and answers with a resource text
+        private static string[] Apply(CommandContext context, string messageKey, params (Vitals vital, int tenths)[] changes)
         {
             ModuleManager manager = context.tim.manager;
             VMModule vm = manager?.Get(ModuleTypes.vm) as VMModule;
             if (vm == null || !vm.isActive)
-                return new[] { "No vital monitor connected." };
+                return new[] { Loc.Get("Cmd_NoMonitor") };
             if (vm.model.isDead)
-                return new[] { "No signal from the agent." };
+                return new[] { Loc.Get("Cmd_NoSignal") };
 
             foreach ((Vitals vital, int tenths) change in changes)
                 manager.Raise(new ModuleEvent(ModuleEventTypes.vital_nudge, ModuleTypes.tim, change.tenths, change.vital.ToString()));
-            return new[] { message };
+            return new[] { Loc.Get(messageKey) };
         }
     }
 }

@@ -8,8 +8,8 @@ namespace GITC.Core
         // Unique across all companies, e.g. "swiftail_01"
         public string id { get; set; }
         public string companyId { get; set; }
-        public string name { get; set; }
-        public string description { get; set; }
+        public LocalizedText name { get; set; }
+        public LocalizedText description { get; set; }
         public int durationSeconds { get; set; }
         public int startingOps { get; set; }
         // Available from the start without completing another mission

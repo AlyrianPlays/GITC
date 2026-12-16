@@ -64,6 +64,53 @@ namespace GITC.Core.Localization
             return supportedCultures;
         }
 
+        private static List<string> _languageCodes;
+
+        /// <summary>
+        /// Culture codes of the languages the game can be played in: the default, then every language with a Resources file.
+        /// </summary>
+        public static List<string> GetLanguageCodes()
+        {
+            if (_languageCodes == null)
+            {
+                _languageCodes = new List<string>() { DEFAULT_CULTURE_CODE };
+                foreach (CultureInfo culture in GetSupportedCultures())
+                    if (culture.Name.Length > 0 && !_languageCodes.Contains(culture.Name))
+                        _languageCodes.Add(culture.Name);
+            }
+            return _languageCodes;
+        }
+
+        /// <summary>
+        /// The language to start in: the saved one, else the operating system's if the game has it, else the default.
+        /// </summary>
+        /// <param name="savedCode">The culture code from the save, empty if the player never chose one.</param>
+        public static string ChooseLanguage(string savedCode)
+        {
+            List<string> codes = GetLanguageCodes();
+            if (codes.Contains(savedCode))
+                return savedCode;
+            string system = CultureInfo.InstalledUICulture.TwoLetterISOLanguageName;
+            return codes.Find(c => c.StartsWith(system + "-")) ?? DEFAULT_CULTURE_CODE;
+        }
+
+        /// <summary>
+        /// The culture code the game is running in.
+        /// </summary>
+        public static string CurrentCode()
+        {
+            string current = CultureInfo.CurrentUICulture.Name;
+            return GetLanguageCodes().Contains(current) ? current : DEFAULT_CULTURE_CODE;
+        }
+
+        /// <summary>
+        /// A language's own name for itself, without the country ("español").
+        /// </summary>
+        public static string LanguageName(string cultureCode)
+        {
+            return new CultureInfo(cultureCode).Parent.NativeName;
+        }
+
         /// <summary>
         /// Sets the current culture of the game based on the specified culture code.
         /// This method updates both the current culture and UI culture for the current thread.

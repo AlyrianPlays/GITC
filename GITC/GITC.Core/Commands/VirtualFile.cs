@@ -6,7 +6,7 @@ namespace GITC.Core
     internal class VirtualFile
     {
         public string name { get; set; }
-        public List<string> text { get; set; }
+        public List<LocalizedText> text { get; set; }
         // Hidden files do not show in listdir and cannot be read until their unlockFlag is set
         public bool hidden { get; set; }
         public string unlockFlag { get; set; }
@@ -17,7 +17,7 @@ namespace GITC.Core
 
         public VirtualFile()
         {
-            text = new List<string>();
+            text = new List<LocalizedText>();
             unlockFlag = "";
             setsFlag = "";
             discoversSecret = "";

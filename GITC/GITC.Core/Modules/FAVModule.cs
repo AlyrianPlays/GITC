@@ -70,7 +70,7 @@ namespace GITC.Core
             deaths++;
             respawnSeconds = RESPAWNSECONDS;
             heartRemainder = 0f;
-            ShowFlash("AGENT DOWN (" + cause.ToUpper() + ")");
+            ShowFlash(Loc.Format("Fav_AgentDown", Loc.Get("Cause_" + cause)));
             // A vitals death was already announced by the VM; its penalties are the mission's call (double-penalty rule, T-9.3)
             if (cause == VITALSCAUSE)
                 return;
@@ -99,13 +99,13 @@ namespace GITC.Core
                 next = LoadLevel(levelFile);
             }
             SetWorld(new FavWorld(next));
-            ShowFlash("SEGMENT CLEAR +" + bonus + " OP");
+            ShowFlash(Loc.Format("Fav_SegmentClear", bonus));
         }
 
         // A non-lethal enemy spotted the agent: the enemy's damage is an OP penalty
         private void AgentHit(FavEnemy enemy)
         {
-            ShowFlash("SPOTTED! -" + enemy.def.damage + " OP");
+            ShowFlash(Loc.Format("Fav_Spotted", enemy.def.damage));
             Raise(new ModuleEvent(ModuleEventTypes.op_penalty, ModuleTypes.fav, enemy.def.damage, "fav_spotted"));
             heartRemainder += HITBPM;
         }
@@ -132,7 +132,7 @@ namespace GITC.Core
             if (moduleEvent.type == ModuleEventTypes.command_satisfied)
             {
                 world.OpenBarrier(pending.id);
-                ShowFlash("BARRIER OPEN");
+                ShowFlash(Loc.Get("Fav_BarrierOpen"));
             }
             else if (moduleEvent.type == ModuleEventTypes.command_failed)
                 world.BarrierFailed(pending.id);
@@ -361,10 +361,10 @@ namespace GITC.Core
             // Header
             FavBarrierDef waiting = world.level.barriers.Find(b => b.id == world.requestedBarrier);
             string status = flashSeconds > 0f ? flashText
-                          : waiting != null ? "BARRIER: TYPE '" + waiting.command.ToUpper() + "'"
-                          : world.isHidden ? "HIDDEN" : "";
+                          : waiting != null ? Loc.Format("Fav_Barrier", waiting.command.ToUpper())
+                          : world.isHidden ? Loc.Get("Fav_Hidden") : "";
             spriteBatch.Draw(px, new Rectangle(region.X, region.Y, region.Width, MARGIN * 2), Color.Black * 0.6f);
-            spriteBatch.DrawString(font, "FIELD AGENT  SEG " + (segmentsCompleted + 1) + (isFocused ? "  [FOCUS]" : ""), new Vector2(region.X + MARGIN, region.Y + MARGIN / 2), terrainColor);
+            spriteBatch.DrawString(font, Loc.Format("Fav_Header", segmentsCompleted + 1) + focusTag, new Vector2(region.X + MARGIN, region.Y + MARGIN / 2), terrainColor);
             if (status.Length > 0)
                 spriteBatch.DrawString(font, status, new Vector2(region.Right - MARGIN - font.MeasureString(status).X, region.Y + MARGIN / 2), flashSeconds > 0f ? Color.Red : Color.Gold);
         }

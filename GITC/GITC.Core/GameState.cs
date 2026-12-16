@@ -71,6 +71,7 @@ namespace GITC.Core
             saveManager = new SaveManager();
             saveManager.Load();
             saveManager.ApplySettings(currGame.currUserInfo);
+            Localization.LocalizationManager.SetCulture(Localization.LocalizationManager.ChooseLanguage(saveManager.current.language));
             overworld = new Overworld(currGame);
             sceneRunner = new SceneRunner(currGame);
             resultScreen = new MissionResultScreen(currGame);
@@ -152,6 +153,15 @@ namespace GITC.Core
             settingsReturnState = currentGameState;
             currentGameState = GameStates.settings;
             settingsScreen.Open();
+        }
+
+        // Everything drawn looks its text up each frame. Lines already printed in a console stay as they were, except the
+        // overworld's greeting when the language is chosen from the main menu.
+        public void LanguageChanged(string code)
+        {
+            saveManager.current.language = code;
+            if (settingsReturnState == GameStates.mainmenu)
+                overworld = new Overworld(currGame);
         }
 
         public void CloseSettings()

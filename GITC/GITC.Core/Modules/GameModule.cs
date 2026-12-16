@@ -16,6 +16,8 @@ namespace GITC.Core
         public Rectangle region { get; set; }
         // Receives keyboard input; only one module at a time
         public bool isFocused { get; set; }
+        // Goes behind a module's header while it has the focus
+        protected string focusTag { get { return isFocused ? "  " + Loc.Get("Module_Focus") : ""; } }
         // Inactive modules are neither updated nor drawn (a mission can leave modules out)
         public bool isActive { get; set; }
         // Can the player select it (PM is display only)

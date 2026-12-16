@@ -3,20 +3,27 @@
   // Hidden entries appear once their unlockFlag is a save flag or secret; a file's setsFlag/discoversSecret fire when it is read.
   "name": "",
   "files": [
-    { "name": "readme.txt", "text": [ "Welcome, Operator.", "Type help for the commands you can use.", "Try listdir, changedir and read." ] }
+    { "name": "readme.txt", "text": [
+          { "en": "Welcome, Operator.", "es": "Te damos la bienvenida, Operador.", "fr": "Bienvenue, Opérateur." },
+          { "en": "Type help for the commands you can use.", "es": "Escribe help para ver los comandos disponibles.", "fr": "Tapez help pour voir les commandes disponibles." },
+          { "en": "Try listdir, changedir and read.", "es": "Prueba listdir, changedir y read.", "fr": "Essayez listdir, changedir et read." } ] }
   ],
   "dirs": [
     {
       "name": "logs",
       "files": [
-        { "name": "session.log", "setsFlag": "found_archive", "text": [ "[placeholder] Session opened.", "Archive index updated." ] }
+        { "name": "session.log", "setsFlag": "found_archive", "text": [
+          { "en": "[placeholder] Session opened.", "es": "[placeholder] Sesión abierta.", "fr": "[placeholder] Session ouverte." },
+          { "en": "Archive index updated.", "es": "Índice del archivo actualizado.", "fr": "Index des archives mis à jour." } ] }
       ],
       "dirs": [
         {
           "name": "archive",
           "files": [
-            { "name": "old_orders.txt", "text": [ "[placeholder] Nothing of interest here." ] },
-            { "name": "note.txt", "hidden": true, "unlockFlag": "found_archive", "discoversSecret": "archive_note", "text": [ "[placeholder] A note that was easy to miss." ] }
+            { "name": "old_orders.txt", "text": [
+          { "en": "[placeholder] Nothing of interest here.", "es": "[placeholder] Nada interesante por aquí.", "fr": "[placeholder] Rien d'intéressant ici." } ] },
+            { "name": "note.txt", "hidden": true, "unlockFlag": "found_archive", "discoversSecret": "archive_note", "text": [
+          { "en": "[placeholder] A note that was easy to miss.", "es": "[placeholder] Una nota fácil de pasar por alto.", "fr": "[placeholder] Une note facile à manquer." } ] }
           ]
         }
       ]
@@ -24,7 +31,8 @@
     {
       "name": "ops",
       "files": [
-        { "name": "briefing.txt", "text": [ "[placeholder] Mission briefings will live here." ] }
+        { "name": "briefing.txt", "text": [
+          { "en": "[placeholder] Mission briefings will live here.", "es": "[placeholder] Aquí irán los informes de misión.", "fr": "[placeholder] Les briefings de mission seront ici." } ] }
       ]
     }
   ]

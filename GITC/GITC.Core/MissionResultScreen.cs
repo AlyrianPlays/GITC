@@ -20,10 +20,10 @@ namespace GITC.Core
             Rectangle screen = Rectangle.Union(HudLayout.TIM, HudLayout.VM);
             SpriteFont font = currGame._content.GetFont(ContentRegistry.MENUFONT);
 
-            string title = won ? "MISSION COMPLETE" : "MISSION FAILED";
+            string title = Loc.Get(won ? "Result_Won" : "Result_Lost");
             string name = mission.def.name;
-            string ops = "Operator Points remaining: " + mission.operatorPoints;
-            string prompt = "Press Enter to continue";
+            string ops = Loc.Format("Result_Points", mission.operatorPoints);
+            string prompt = Loc.Get("Result_Prompt");
 
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
             spriteBatch.Draw(currGame._content.pixel, screen, Color.Black * 0.8f);

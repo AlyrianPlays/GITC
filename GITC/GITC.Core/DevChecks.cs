@@ -776,6 +776,44 @@ namespace GITC.Core
             bigFont.AddHistoryLines(new string('x', 100));
             System.Diagnostics.Debug.WriteLine("DevChecks font x2: " + bigFont.lineColumns + " columns x " + bigFont.historyLines + " lines, 100 letters wrap at " + bigFont.history[bigFont.history.Count - 1].Length + " (expect 46, 13, 46)");
 
+            // T-15.1/T-15.3: every interface text exists in every language with the same {0} slots, the font has all its letters,
+            // JSON text picks the language (plain text and missing languages fall back), and the language can be switched
+            string languageBefore = Localization.LocalizationManager.CurrentCode();
+            List<string> locProblems = new List<string>();
+            int locKeys = 0;
+            foreach (string code in Localization.LocalizationManager.GetLanguageCodes())
+            {
+                System.Resources.ResourceManager resources = Localization.Resources.ResourceManager;
+                System.Resources.ResourceSet own = code == Localization.LocalizationManager.DEFAULT_CULTURE_CODE ? resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false) : resources.GetResourceSet(new System.Globalization.CultureInfo(code), true, false);
+                foreach (System.Collections.DictionaryEntry entry in resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false))
+                {
+                    string text = own.GetString((string)entry.Key);
+                    locKeys++;
+                    if (text == null)
+                        locProblems.Add(code + " lacks " + entry.Key);
+                    else
+                    {
+                        for (int slot = 0; slot < 4; slot++)
+                            if (text.Contains("{" + slot + "}") != ((string)entry.Value).Contains("{" + slot + "}"))
+                                locProblems.Add(code + " " + entry.Key + " slot " + slot);
+                        foreach (char letter in text)
+                            if (!consoleFont.Characters.Contains(letter))
+                                locProblems.Add(code + " " + entry.Key + " has no glyph for U+" + ((int)letter).ToString("X4"));
+                    }
+                }
+            }
+            LocalizedText sampleText = System.Text.Json.JsonSerializer.Deserialize<LocalizedText>(@"{ ""en"": ""night"", ""es"": ""noche"" }", DataLoader.options);
+            LocalizedText plainText = System.Text.Json.JsonSerializer.Deserialize<LocalizedText>(@"""plain""", DataLoader.options);
+            MissionEvent sampleEvent = System.Text.Json.JsonSerializer.Deserialize<MissionEvent>(@"{ ""type"": ""tim_message"", ""args"": { ""seconds"": 5, ""text"": { ""en"": ""hello"", ""fr"": ""bonjour"" } } }", DataLoader.options);
+            string picked = "";
+            foreach (string code in new[] { "en-US", "es-ES", "fr-FR" })
+            {
+                Localization.LocalizationManager.SetCulture(code);
+                picked += " " + code + ": " + Loc.Get("Menu_Quit") + "/" + sampleText + "/" + plainText + "/" + sampleEvent.TextArg("text") + "/" + Loc.Format("Vm_TooLow", 3);
+            }
+            Localization.LocalizationManager.SetCulture(languageBefore);
+            System.Diagnostics.Debug.WriteLine("DevChecks languages: " + locKeys + " texts in " + string.Join(", ", Localization.LocalizationManager.GetLanguageCodes()) + ", problems=" + locProblems.Count + " " + string.Join("; ", locProblems.GetRange(0, Math.Min(5, locProblems.Count))) + picked);
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

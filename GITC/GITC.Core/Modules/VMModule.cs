@@ -171,11 +171,11 @@ namespace GITC.Core
 
                 string status;
                 if (model.isDead)
-                    status = "AGENT LOST";
+                    status = Loc.Get("Vm_AgentLost");
                 else if (vital.isCritical)
-                    status = (vital.tooHigh ? "TOO HIGH " : "TOO LOW ") + Math.Max(0, (int)Math.Ceiling(vital.deathThreshold - vital.outOfRangeSeconds)) + "s";
+                    status = Loc.Format(vital.tooHigh ? "Vm_TooHigh" : "Vm_TooLow", Math.Max(0, (int)Math.Ceiling(vital.deathThreshold - vital.outOfRangeSeconds)));
                 else
-                    status = vital.state == VitalStates.warning ? "WARNING" : "NORMAL";
+                    status = Loc.Get(vital.state == VitalStates.warning ? "Vm_Warning" : "Vm_Normal");
                 spriteBatch.DrawString(font, status, new Vector2(row.X + 16, row.Y + 100), model.isDead ? Color.Red : color);
 
                 // Icon in the state colour (the art is white), once there is one
@@ -226,15 +226,7 @@ namespace GITC.Core
 
         private static string VitalLabel(Vitals v)
         {
-            switch (v)
-            {
-                case Vitals.heart_rate:
-                    return "HEART RATE";
-                case Vitals.sanity:
-                    return "SANITY";
-                default:
-                    return "TEMPERATURE";
-            }
+            return Loc.Get("Vm_" + v);
         }
 
         private static string VitalUnit(Vitals v)

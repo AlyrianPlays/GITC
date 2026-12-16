@@ -31,8 +31,14 @@ namespace GITC.Core
                     case JsonTokenType.False:
                         map[key] = reader.GetBoolean() ? "true" : "false";
                         break;
+                    case JsonTokenType.StartObject:
+                        // One text per language: kept as text.en, text.es... (MissionEvent.TextArg picks one)
+                        LocalizedText text = JsonSerializer.Deserialize<LocalizedText>(ref reader, options);
+                        foreach (KeyValuePair<string, string> kv in text.texts)
+                            map[key + "." + kv.Key] = kv.Value;
+                        break;
                     default:
-                        throw new JsonException("'" + key + "' must be text, a number or true/false");
+                        throw new JsonException("'" + key + "' must be text, a number, true/false or one text per language");
                 }
             }
             return map;

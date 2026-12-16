@@ -179,13 +179,12 @@ namespace GITC.Core
             bool watching = puzzle.phase == HimPhases.playback;
             bool urgent = !watching && puzzle.timeRemaining <= 3f && (int)(elapsedSeconds * 4) % 2 == 0;
             spriteBatch.Draw(currGame._content.pixel, HudLayout.HIMStatus, Color.Black);
-            //TODO: localize
-            string title = "INTERFACE LOCKED";
-            string status = watching ? "WATCH THE DIAL" : "REPEAT " + puzzle.inputIndex + "/" + puzzle.sequence.Count + "  " + (int)Math.Ceiling(puzzle.timeRemaining) + "s";
+            string title = Loc.Get("Him_Locked");
+            string status = watching ? Loc.Get("Him_Watch") : Loc.Format("Him_Repeat", puzzle.inputIndex, puzzle.sequence.Count, (int)Math.Ceiling(puzzle.timeRemaining));
             spriteBatch.DrawString(font, title, new Vector2(HudLayout.HIMStatus.X + 16, HudLayout.HIMStatus.Y + 8), Color.Red);
             spriteBatch.DrawString(font, status, new Vector2(HudLayout.HIMStatus.X + 16, HudLayout.HIMStatus.Y + 24), urgent ? Color.Red : Color.Gold);
             if (config.allowReplay && !watching)
-                spriteBatch.DrawString(font, "R: SHOW AGAIN", new Vector2(HudLayout.HIMStatus.X + 16, HudLayout.HIMStatus.Y + 40), Color.Gray);
+                spriteBatch.DrawString(font, Loc.Get("Him_ShowAgain"), new Vector2(HudLayout.HIMStatus.X + 16, HudLayout.HIMStatus.Y + 40), Color.Gray);
         }
     }
 }

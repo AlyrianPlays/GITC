@@ -114,7 +114,7 @@ namespace GITC.Core
                 saveManager.SetFlag(file.setsFlag);
             if (!string.IsNullOrEmpty(file.discoversSecret))
                 saveManager.AddSecret(file.discoversSecret);
-            return file.text;
+            return file.text.ConvertAll(line => line.ToString());
         }
     }
 }

@@ -22,8 +22,7 @@ namespace GITC.Core
         {
             this.currGame = currGame;
             tim = new TIMModule(currGame) { scope = "overworld", isFocused = true };
-            //TODO: localize
-            tim.AddHistoryLines("WHITEOUT OPERATOR TERMINAL\nType companies to see who is hiring, help for everything else.");
+            tim.AddHistoryLines(Loc.Get("World_Terminal") + "\n" + Loc.Get("World_Greeting"));
         }
 
         // Companies the player knows about: the rest need their unlockFlag in the save
@@ -72,16 +71,15 @@ namespace GITC.Core
         // Back from a mission: says how it went and what it opened up
         public void MissionEnded(Mission mission, List<string> opened)
         {
-            //TODO: localize
             string name = mission.def.name;
             if (mission.status != MissionStatus.won)
             {
-                tim.AddHistoryLines("Contract failed: " + name + ". You can take it again.");
+                tim.AddHistoryLines(Loc.Format("World_Failed", name));
                 return;
             }
-            tim.AddHistoryLines("Contract completed: " + name + " with " + mission.operatorPoints + " OP.");
+            tim.AddHistoryLines(Loc.Format("World_Completed", name, mission.operatorPoints));
             foreach (string id in opened)
-                tim.AddHistoryLines("New contract available: " + (MissionCatalog.Find(id)?.name ?? id));
+                tim.AddHistoryLines(Loc.Format("World_NewContract", MissionCatalog.Find(id)?.name?.ToString() ?? id));
         }
 
         public void Update(GameTime gameTime, InputManager input)
@@ -113,16 +111,15 @@ namespace GITC.Core
 
         private void DrawCompanyPanel(SpriteBatch spriteBatch, Rectangle region)
         {
-            //TODO: localize
-            int y = DrawPanel(spriteBatch, region, "CLIENT");
+            int y = DrawPanel(spriteBatch, region, Loc.Get("World_Client"));
             if (selectedCompany == null)
             {
-                spriteBatch.DrawString(font, "No client selected.", new Vector2(region.X + MARGIN, y), Color.Gray);
+                spriteBatch.DrawString(font, Loc.Get("World_NoClient"), new Vector2(region.X + MARGIN, y), Color.Gray);
                 return;
             }
-            spriteBatch.DrawString(font, selectedCompany.name.ToUpper() + (selectedCompany.isPrior ? " (PRIOR)" : ""), new Vector2(region.X + MARGIN, y), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0f);
+            spriteBatch.DrawString(font, (selectedCompany.name + (selectedCompany.isPrior ? " " + Loc.Get("World_Prior") : "")).ToUpper(), new Vector2(region.X + MARGIN, y), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0f);
             // {player} = the player's own company, which they are not supposed to know
-            spriteBatch.DrawString(font, "CEO: " + selectedCompany.ceo.Replace("{player}", "[REDACTED]"), new Vector2(region.X + MARGIN, y + font.LineSpacing * 4), Color.Gray);
+            spriteBatch.DrawString(font, Loc.Format("World_Ceo", selectedCompany.ceo.Replace("{player}", Loc.Get("World_Redacted"))), new Vector2(region.X + MARGIN, y + font.LineSpacing * 4), Color.Gray);
 
             // The logo as authored, at full strength (behind the console it is only a faint mark)
             if (!string.IsNullOrEmpty(selectedCompany.logoKey))
@@ -136,11 +133,11 @@ namespace GITC.Core
 
         private void DrawMissionPanel(SpriteBatch spriteBatch, Rectangle region)
         {
-            int y = DrawPanel(spriteBatch, region, "CONTRACTS");
+            int y = DrawPanel(spriteBatch, region, Loc.Get("World_Contracts"));
             List<MissionDef> missions = MissionCatalog.ForCompany(selectedCompany?.id);
             if (missions.Count == 0)
             {
-                spriteBatch.DrawString(font, selectedCompany == null ? "Select a client to see its contracts." : "No open contracts.", new Vector2(region.X + MARGIN, y), Color.Gray);
+                spriteBatch.DrawString(font, Loc.Get(selectedCompany == null ? "World_SelectClient" : "World_NoContracts"), new Vector2(region.X + MARGIN, y), Color.Gray);
                 return;
             }
             for (int i = 0; i < missions.Count; i++)
@@ -148,10 +145,10 @@ namespace GITC.Core
                 MissionDef m = missions[i];
                 bool unlocked = saveManager.IsMissionUnlocked(m);
                 bool completed = saveManager.IsMissionCompleted(m.id);
-                string line = (i + 1) + ". " + (unlocked ? m.name : "[LOCKED]");
+                string line = (i + 1) + ". " + (unlocked ? m.name.ToString() : Loc.Get("World_Locked"));
                 spriteBatch.DrawString(font, line, new Vector2(region.X + MARGIN, y), completed ? Color.Lime : unlocked ? Color.White : Color.Gray * 0.6f);
                 if (completed)
-                    spriteBatch.DrawString(font, "DONE  BEST " + saveManager.BestScore(m.id) + " OP", new Vector2(region.X + 480, y), Color.Lime);
+                    spriteBatch.DrawString(font, Loc.Format("World_Done", saveManager.BestScore(m.id)), new Vector2(region.X + 480, y), Color.Lime);
                 y += font.LineSpacing;
                 if (unlocked && !string.IsNullOrEmpty(m.description))
                 {
@@ -164,7 +161,7 @@ namespace GITC.Core
 
         private void DrawStatusPanel(SpriteBatch spriteBatch, Rectangle region)
         {
-            int y = DrawPanel(spriteBatch, region, "OPERATOR");
+            int y = DrawPanel(spriteBatch, region, Loc.Get("World_Operator"));
             foreach (string line in StatusLines())
             {
                 spriteBatch.DrawString(font, line, new Vector2(region.X + MARGIN, y), Color.White);
@@ -185,21 +182,20 @@ namespace GITC.Core
                     done++;
                     points += saveManager.BestScore(m.id);
                 }
-            //TODO: localize
             List<string> lines = new List<string>()
             {
-                "Contracts completed: " + done + " of " + total,
-                "Operator Points banked: " + points,
-                "Secrets found: " + saveManager.current.discoveredSecrets.Count
+                Loc.Format("World_StatDone", done, total),
+                Loc.Format("World_StatPoints", points),
+                Loc.Format("World_StatSecrets", saveManager.current.discoveredSecrets.Count)
             };
             // Story paths stay unmentioned until one is completed; the last one shows as open once it can be walked
             foreach (StoryPaths path in Enum.GetValues(typeof(StoryPaths)))
             {
-                string name = path.ToString().Substring(0, 1).ToUpper() + path.ToString().Substring(1);
+                string name = Loc.Get("Path_" + path);
                 if (saveManager.IsPathCompleted(path))
-                    lines.Add("Path of " + name + ": completed");
+                    lines.Add(Loc.Format("World_PathCompleted", name));
                 else if (path == StoryPaths.revelation && saveManager.IsPathOpen(path))
-                    lines.Add("Path of " + name + ": open");
+                    lines.Add(Loc.Format("World_PathOpen", name));
             }
             return lines;
         }

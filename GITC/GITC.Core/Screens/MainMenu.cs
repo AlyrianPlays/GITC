@@ -5,18 +5,17 @@
     {
         private bool confirmingNew { get; set; }
 
-        //TODO: localize
-        protected override string title { get { return "GUY IN THE CHAIR"; } }
-        protected override string footer { get { return confirmingNew ? "The old save is kept as " + SaveManager.SAVEFILE + SaveManager.PREVIOUSSUFFIX : "Up/Down: choose    Enter: select"; } }
+        protected override string title { get { return Loc.Get("Title"); } }
+        protected override string footer { get { return confirmingNew ? Loc.Format("Menu_OldSaveKept", SaveManager.SAVEFILE + SaveManager.PREVIOUSSUFFIX) : Loc.Get("Menu_Hint"); } }
 
         public MainMenu(GITCGame currGame) : base(currGame)
         {
             SaveManager Saves() { return currGame.currGameState.saveManager; }
             titleScale = 6f;
-            items.Add(new MenuItem() { label = () => "CONTINUE", enabled = () => Saves().hasProgress, activate = () => currGame.currGameState.EnterOverworld() });
+            items.Add(new MenuItem() { label = () => Loc.Get("Menu_Continue"), enabled = () => Saves().hasProgress, activate = () => currGame.currGameState.EnterOverworld() });
             items.Add(new MenuItem()
             {
-                label = () => confirmingNew ? "ERASE YOUR PROGRESS? ENTER AGAIN TO CONFIRM" : "NEW GAME",
+                label = () => Loc.Get(confirmingNew ? "Menu_EraseConfirm" : "Menu_NewGame"),
                 activate = () =>
                 {
                     if (Saves().hasProgress && !confirmingNew)
@@ -27,8 +26,8 @@
                     currGame.currGameState.NewGame();
                 }
             });
-            items.Add(new MenuItem() { label = () => "SETTINGS", activate = () => currGame.currGameState.OpenSettings() });
-            items.Add(new MenuItem() { label = () => "QUIT", activate = () => currGame.Exit() });
+            items.Add(new MenuItem() { label = () => Loc.Get("Menu_Settings"), activate = () => currGame.currGameState.OpenSettings() });
+            items.Add(new MenuItem() { label = () => Loc.Get("Menu_Quit"), activate = () => currGame.Exit() });
         }
 
         public override void Open()

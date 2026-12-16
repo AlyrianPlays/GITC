@@ -68,7 +68,7 @@ namespace GITC.Core
             if (def != null)
             {
                 if (!IsAvailable(def, context.scope, context.saveManager))
-                    return new[] { "Command not found: " + word };
+                    return new[] { Loc.Format("Cmd_NotFound", word) };
                 name = def.name;
             }
             context.commandName = name;
@@ -78,21 +78,20 @@ namespace GITC.Core
                 // Cooldown: a command used too recently does nothing and says how long to wait
                 double now = context.tim.elapsedSeconds;
                 if (def != null && def.cooldownSeconds > 0f && lastUsed.TryGetValue(name, out double last) && now - last < def.cooldownSeconds)
-                    return new[] { name + " is recharging (" + (int)Math.Ceiling(def.cooldownSeconds - (now - last)) + "s)." };
+                    return new[] { Loc.Format("Cmd_Recharging", name, (int)Math.Ceiling(def.cooldownSeconds - (now - last))) };
                 lastUsed[name] = now;
                 string[] output = handler(context);
                 // First use of a hidden command: remember it and tell the player it is theirs now
                 if (def != null && def.hidden && !def.isDebug && context.saveManager.AddSecret(def.secretName))
                 {
-                    //TODO: localize
-                    List<string> logged = new List<string>(output) { "NEW COMMAND LOGGED: " + def.name };
+                    List<string> logged = new List<string>(output) { Loc.Format("Cmd_Logged", def.name) };
                     return logged.ToArray();
                 }
                 return output;
             }
             if (def != null)
-                return new[] { "'" + def.name + "' is not available yet." };
-            return new[] { "Command not found: " + word };
+                return new[] { Loc.Format("Cmd_NotAvailable", def.name) };
+            return new[] { Loc.Format("Cmd_NotFound", word) };
         }
     }
 }

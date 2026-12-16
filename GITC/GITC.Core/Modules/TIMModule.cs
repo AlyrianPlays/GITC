@@ -94,7 +94,7 @@ namespace GITC.Core
                 if (challenge.remaining <= 0f)
                 {
                     challenges.Remove(challenge);
-                    AddHistoryLines("TIME OUT: " + challenge.command);
+                    AddHistoryLines(Loc.Format("Tim_TimeOut", challenge.command));
                     Raise(new ModuleEvent(ModuleEventTypes.command_failed, ModuleTypes.tim, 0, challenge.command));
                 }
             }
@@ -218,7 +218,7 @@ namespace GITC.Core
                 Raise(new ModuleEvent(ModuleEventTypes.command_satisfied, ModuleTypes.tim, 0, answered.command));
                 if (commandRegistry.Find(line.Trim().Split(' ')[0]) == null)
                 {
-                    AddHistoryLines("ACCEPTED: " + answered.command);
+                    AddHistoryLines(Loc.Format("Tim_Accepted", answered.command));
                     return;
                 }
             }
@@ -308,16 +308,16 @@ namespace GITC.Core
                 Rectangle strip = new Rectangle(region.X, region.Y + 4 + i * textHeight, region.Width, textHeight);
                 bool urgent = challenge.remaining < 3f && (int)(challenge.remaining * 4f) % 2 == 0;
                 spriteBatch.Draw(currGame._content.pixel, strip, Color.Black * 0.85f);
-                spriteBatch.DrawString(font, "REQUIRED: " + challenge.command + " - " + (int)Math.Ceiling(challenge.remaining) + "s",
+                spriteBatch.DrawString(font, Loc.Format("Tim_Required", challenge.command, (int)Math.Ceiling(challenge.remaining)),
                                        new Vector2(originX, strip.Y), urgent ? Color.Red : Color.Yellow);
             }
 
             // Scrollback indicators: older lines above the view, and a way back to the newest line
             int indicatorY = region.Y + 4 + challenges.Count * textHeight;
             if (hasMoreAbove)
-                DrawIndicator(spriteBatch, font, "^ MORE ABOVE (PgUp)", indicatorY);
+                DrawIndicator(spriteBatch, font, Loc.Get("Tim_MoreAbove"), indicatorY);
             if (isScrolledBack)
-                DrawIndicator(spriteBatch, font, "v " + scrollOffset + " LINES BELOW (PgDn)", originY + textHeight);
+                DrawIndicator(spriteBatch, font, Loc.Format("Tim_LinesBelow", scrollOffset), originY + textHeight);
 
             // Cursor, blinking
             bool cursorOn = ((totalSeconds - lastTypedSeconds) % 1.0) < 0.5;

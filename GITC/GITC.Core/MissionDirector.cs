@@ -170,7 +170,7 @@ namespace GITC.Core
                 case ModuleEventTypes.vital_drift:
                     return new ModuleEvent(type, ModuleTypes.pm, (int)Math.Round(e.NumberArg("amount") / VitalsModel.DRIFTUNIT), e.Arg("vital"));
                 case ModuleEventTypes.tim_message:
-                    return new ModuleEvent(type, ModuleTypes.pm, 0, e.Arg("text"));
+                    return new ModuleEvent(type, ModuleTypes.pm, 0, e.TextArg("text"));
                 case ModuleEventTypes.op_gain:
                 case ModuleEventTypes.op_penalty:
                     return new ModuleEvent(type, ModuleTypes.pm, (int)e.NumberArg("amount"), e.Arg("tag"));

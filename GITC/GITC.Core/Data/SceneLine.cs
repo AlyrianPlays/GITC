@@ -3,8 +3,8 @@
     // One line of a SceneDef
     internal class SceneLine
     {
-        public string speaker { get; set; }
-        public string text { get; set; }
+        public LocalizedText speaker { get; set; }
+        public LocalizedText text { get; set; }
         // Pause before the line appears
         public int delayMilliseconds { get; set; }
         // Optional ContentRegistry texture key

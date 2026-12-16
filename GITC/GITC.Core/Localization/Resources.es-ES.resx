@@ -123,4 +123,391 @@
   <data name="ClickAnywhere" xml:space="preserve">
     <value>Click Anywhere</value>
   </data>
+  <data name="Title" xml:space="preserve">
+    <value>GUY IN THE CHAIR</value>
+  </data>
+  <data name="Menu_Continue" xml:space="preserve">
+    <value>CONTINUAR</value>
+  </data>
+  <data name="Menu_NewGame" xml:space="preserve">
+    <value>NUEVA PARTIDA</value>
+  </data>
+  <data name="Menu_EraseConfirm" xml:space="preserve">
+    <value>¿BORRAR TU PROGRESO? PULSA INTRO OTRA VEZ</value>
+  </data>
+  <data name="Menu_OldSaveKept" xml:space="preserve">
+    <value>La partida anterior se guarda como {0}</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>AJUSTES</value>
+  </data>
+  <data name="Menu_Quit" xml:space="preserve">
+    <value>SALIR</value>
+  </data>
+  <data name="Menu_Hint" xml:space="preserve">
+    <value>Arriba/Abajo: elegir    Intro: aceptar</value>
+  </data>
+  <data name="Menu_Paused" xml:space="preserve">
+    <value>EN PAUSA</value>
+  </data>
+  <data name="Menu_Resume" xml:space="preserve">
+    <value>REANUDAR</value>
+  </data>
+  <data name="Menu_Abandon" xml:space="preserve">
+    <value>ABANDONAR CONTRATO</value>
+  </data>
+  <data name="Menu_MainMenu" xml:space="preserve">
+    <value>MENÚ PRINCIPAL</value>
+  </data>
+  <data name="Menu_Back" xml:space="preserve">
+    <value>VOLVER</value>
+  </data>
+  <data name="Menu_On" xml:space="preserve">
+    <value>SÍ</value>
+  </data>
+  <data name="Menu_Off" xml:space="preserve">
+    <value>NO</value>
+  </data>
+  <data name="Set_Language" xml:space="preserve">
+    <value>IDIOMA</value>
+  </data>
+  <data name="Set_Fullscreen" xml:space="preserve">
+    <value>PANTALLA COMPLETA</value>
+  </data>
+  <data name="Set_Resolution" xml:space="preserve">
+    <value>RESOLUCIÓN</value>
+  </data>
+  <data name="Set_VSync" xml:space="preserve">
+    <value>SINCRONIZACIÓN VERTICAL</value>
+  </data>
+  <data name="Set_SystemCursor" xml:space="preserve">
+    <value>CURSOR DEL SISTEMA</value>
+  </data>
+  <data name="Set_MasterVolume" xml:space="preserve">
+    <value>VOLUMEN GENERAL</value>
+  </data>
+  <data name="Set_MusicVolume" xml:space="preserve">
+    <value>VOLUMEN DE LA MÚSICA</value>
+  </data>
+  <data name="Set_EffectsVolume" xml:space="preserve">
+    <value>VOLUMEN DE LOS EFECTOS</value>
+  </data>
+  <data name="Set_Crt" xml:space="preserve">
+    <value>PANTALLA CRT</value>
+  </data>
+  <data name="Set_Scanlines" xml:space="preserve">
+    <value>LÍNEAS DE BARRIDO</value>
+  </data>
+  <data name="Set_Curvature" xml:space="preserve">
+    <value>CURVATURA</value>
+  </data>
+  <data name="Set_Glow" xml:space="preserve">
+    <value>RESPLANDOR</value>
+  </data>
+  <data name="Set_Vignette" xml:space="preserve">
+    <value>ESQUINAS OSCURAS</value>
+  </data>
+  <data name="Set_Noise" xml:space="preserve">
+    <value>RUIDO</value>
+  </data>
+  <data name="Set_EventFlashes" xml:space="preserve">
+    <value>DESTELLOS DE EVENTOS</value>
+  </data>
+  <data name="Set_Hint" xml:space="preserve">
+    <value>Izquierda/Derecha: cambiar    Esc: volver</value>
+  </data>
+  <data name="Set_HintResolution" xml:space="preserve">
+    <value>Intro: aplicar la resolución    Esc: volver</value>
+  </data>
+  <data name="Result_Won" xml:space="preserve">
+    <value>MISIÓN CUMPLIDA</value>
+  </data>
+  <data name="Result_Lost" xml:space="preserve">
+    <value>MISIÓN FALLIDA</value>
+  </data>
+  <data name="Result_Points" xml:space="preserve">
+    <value>Puntos de Operador restantes: {0}</value>
+  </data>
+  <data name="Result_Prompt" xml:space="preserve">
+    <value>Pulsa Intro para continuar</value>
+  </data>
+  <data name="Scene_Hint" xml:space="preserve">
+    <value>Intro: continuar    Esc: saltar</value>
+  </data>
+  <data name="Module_Offline" xml:space="preserve">
+    <value>MÓDULO DESCONECTADO</value>
+  </data>
+  <data name="Module_Focus" xml:space="preserve">
+    <value>[ACTIVO]</value>
+  </data>
+  <data name="World_Terminal" xml:space="preserve">
+    <value>TERMINAL DE OPERADOR WHITEOUT</value>
+  </data>
+  <data name="World_Greeting" xml:space="preserve">
+    <value>Escribe companies para ver quién contrata, help para todo lo demás.</value>
+  </data>
+  <data name="World_Failed" xml:space="preserve">
+    <value>Contrato fallido: {0}. Puedes volver a aceptarlo.</value>
+  </data>
+  <data name="World_Completed" xml:space="preserve">
+    <value>Contrato cumplido: {0} con {1} OP.</value>
+  </data>
+  <data name="World_NewContract" xml:space="preserve">
+    <value>Nuevo contrato disponible: {0}</value>
+  </data>
+  <data name="World_Client" xml:space="preserve">
+    <value>CLIENTE</value>
+  </data>
+  <data name="World_NoClient" xml:space="preserve">
+    <value>Ningún cliente seleccionado.</value>
+  </data>
+  <data name="World_Prior" xml:space="preserve">
+    <value>(anterior)</value>
+  </data>
+  <data name="World_Ceo" xml:space="preserve">
+    <value>Director general: {0}</value>
+  </data>
+  <data name="World_Redacted" xml:space="preserve">
+    <value>[CENSURADO]</value>
+  </data>
+  <data name="World_Contracts" xml:space="preserve">
+    <value>CONTRATOS</value>
+  </data>
+  <data name="World_SelectClient" xml:space="preserve">
+    <value>Selecciona un cliente para ver sus contratos.</value>
+  </data>
+  <data name="World_NoContracts" xml:space="preserve">
+    <value>No hay contratos abiertos.</value>
+  </data>
+  <data name="World_Locked" xml:space="preserve">
+    <value>[BLOQUEADO]</value>
+  </data>
+  <data name="World_Done" xml:space="preserve">
+    <value>HECHO  MEJOR {0} OP</value>
+  </data>
+  <data name="World_Operator" xml:space="preserve">
+    <value>OPERADOR</value>
+  </data>
+  <data name="World_StatDone" xml:space="preserve">
+    <value>Contratos cumplidos: {0} de {1}</value>
+  </data>
+  <data name="World_StatPoints" xml:space="preserve">
+    <value>Puntos de Operador acumulados: {0}</value>
+  </data>
+  <data name="World_StatSecrets" xml:space="preserve">
+    <value>Secretos encontrados: {0}</value>
+  </data>
+  <data name="World_PathCompleted" xml:space="preserve">
+    <value>Camino de {0}: completado</value>
+  </data>
+  <data name="World_PathOpen" xml:space="preserve">
+    <value>Camino de {0}: abierto</value>
+  </data>
+  <data name="Path_genesis" xml:space="preserve">
+    <value>Génesis</value>
+  </data>
+  <data name="Path_lamentation" xml:space="preserve">
+    <value>Lamentación</value>
+  </data>
+  <data name="Path_revelation" xml:space="preserve">
+    <value>Revelación</value>
+  </data>
+  <data name="Cmd_NotFound" xml:space="preserve">
+    <value>Comando no encontrado: {0}</value>
+  </data>
+  <data name="Cmd_Recharging" xml:space="preserve">
+    <value>{0} se está recargando ({1}s).</value>
+  </data>
+  <data name="Cmd_Logged" xml:space="preserve">
+    <value>NUEVO COMANDO REGISTRADO: {0}</value>
+  </data>
+  <data name="Cmd_NotAvailable" xml:space="preserve">
+    <value>'{0}' todavía no está disponible.</value>
+  </data>
+  <data name="Cmd_NoDir" xml:space="preserve">
+    <value>No existe el directorio: {0}</value>
+  </data>
+  <data name="Cmd_EmptyDir" xml:space="preserve">
+    <value>(vacío)</value>
+  </data>
+  <data name="Cmd_UsageRead" xml:space="preserve">
+    <value>Uso: read &lt;archivo&gt;</value>
+  </data>
+  <data name="Cmd_NoFile" xml:space="preserve">
+    <value>Archivo no encontrado: {0}</value>
+  </data>
+  <data name="Cmd_Whispers" xml:space="preserve">
+    <value>[placeholder] Algo responde, demasiado bajo para entenderlo.</value>
+  </data>
+  <data name="Cmd_WhoAmI1" xml:space="preserve">
+    <value>[placeholder] FICHA DE OPERADOR</value>
+  </data>
+  <data name="Cmd_WhoAmI2" xml:space="preserve">
+    <value>[placeholder] Nombre: reservado. Empresa: Whiteout.</value>
+  </data>
+  <data name="Cmd_CompanyNone" xml:space="preserve">
+    <value>sin contratos abiertos</value>
+  </data>
+  <data name="Cmd_CompanyDone" xml:space="preserve">
+    <value>{0}/{1} contratos cumplidos</value>
+  </data>
+  <data name="Cmd_CompaniesHint" xml:space="preserve">
+    <value>Escribe select &lt;empresa&gt; para trabajar para una.</value>
+  </data>
+  <data name="Cmd_UnknownCompany" xml:space="preserve">
+    <value>Empresa desconocida: {0}</value>
+  </data>
+  <data name="Cmd_NoCompany" xml:space="preserve">
+    <value>Ninguna empresa seleccionada. Escribe companies para ver la lista.</value>
+  </data>
+  <data name="Cmd_NoContracts" xml:space="preserve">
+    <value>{0} no tiene contratos abiertos.</value>
+  </data>
+  <data name="Cmd_StateCompleted" xml:space="preserve">
+    <value>cumplido</value>
+  </data>
+  <data name="Cmd_StateOpen" xml:space="preserve">
+    <value>abierto</value>
+  </data>
+  <data name="Cmd_StateLocked" xml:space="preserve">
+    <value>bloqueado</value>
+  </data>
+  <data name="Cmd_StartHint" xml:space="preserve">
+    <value>Escribe start &lt;número&gt; para aceptar uno.</value>
+  </data>
+  <data name="Cmd_UsageSelect" xml:space="preserve">
+    <value>Uso: select &lt;empresa&gt;</value>
+  </data>
+  <data name="Cmd_SelectionCleared" xml:space="preserve">
+    <value>Selección anulada.</value>
+  </data>
+  <data name="Cmd_Connected" xml:space="preserve">
+    <value>Conectado con {0}.</value>
+  </data>
+  <data name="Cmd_UsageStart" xml:space="preserve">
+    <value>Uso: start &lt;misión&gt;</value>
+  </data>
+  <data name="Cmd_NoMission" xml:space="preserve">
+    <value>No existe la misión: {0}</value>
+  </data>
+  <data name="Cmd_MissionLocked" xml:space="preserve">
+    <value>Ese contrato está bloqueado. Cumple antes los anteriores.</value>
+  </data>
+  <data name="Cmd_Starting" xml:space="preserve">
+    <value>Iniciando {0}.</value>
+  </data>
+  <data name="Cmd_Calm" xml:space="preserve">
+    <value>Señal calmante enviada.</value>
+  </data>
+  <data name="Cmd_Reassure" xml:space="preserve">
+    <value>Tranquilizando al agente.</value>
+  </data>
+  <data name="Cmd_Stimulate" xml:space="preserve">
+    <value>Estimulante enviado.</value>
+  </data>
+  <data name="Cmd_Warm" xml:space="preserve">
+    <value>Calentando el traje.</value>
+  </data>
+  <data name="Cmd_Cool" xml:space="preserve">
+    <value>Enfriando el traje.</value>
+  </data>
+  <data name="Cmd_NoMonitor" xml:space="preserve">
+    <value>No hay ningún monitor vital conectado.</value>
+  </data>
+  <data name="Cmd_NoSignal" xml:space="preserve">
+    <value>Sin señal del agente.</value>
+  </data>
+  <data name="Tim_Required" xml:space="preserve">
+    <value>REQUERIDO: {0} - {1}s</value>
+  </data>
+  <data name="Tim_TimeOut" xml:space="preserve">
+    <value>TIEMPO AGOTADO: {0}</value>
+  </data>
+  <data name="Tim_Accepted" xml:space="preserve">
+    <value>ACEPTADO: {0}</value>
+  </data>
+  <data name="Tim_MoreAbove" xml:space="preserve">
+    <value>^ MÁS ARRIBA (RePág)</value>
+  </data>
+  <data name="Tim_LinesBelow" xml:space="preserve">
+    <value>v {0} LÍNEAS ABAJO (AvPág)</value>
+  </data>
+  <data name="Vm_heart_rate" xml:space="preserve">
+    <value>RITMO CARDÍACO</value>
+  </data>
+  <data name="Vm_sanity" xml:space="preserve">
+    <value>CORDURA</value>
+  </data>
+  <data name="Vm_temperature" xml:space="preserve">
+    <value>TEMPERATURA</value>
+  </data>
+  <data name="Vm_AgentLost" xml:space="preserve">
+    <value>AGENTE PERDIDO</value>
+  </data>
+  <data name="Vm_TooHigh" xml:space="preserve">
+    <value>MUY ALTO {0}s</value>
+  </data>
+  <data name="Vm_TooLow" xml:space="preserve">
+    <value>MUY BAJO {0}s</value>
+  </data>
+  <data name="Vm_Warning" xml:space="preserve">
+    <value>ATENCIÓN</value>
+  </data>
+  <data name="Vm_Normal" xml:space="preserve">
+    <value>NORMAL</value>
+  </data>
+  <data name="Him_Locked" xml:space="preserve">
+    <value>INTERFAZ BLOQUEADA</value>
+  </data>
+  <data name="Him_Watch" xml:space="preserve">
+    <value>OBSERVA EL DIAL</value>
+  </data>
+  <data name="Him_Repeat" xml:space="preserve">
+    <value>REPITE {0}/{1}  {2}s</value>
+  </data>
+  <data name="Him_ShowAgain" xml:space="preserve">
+    <value>R: VER OTRA VEZ</value>
+  </data>
+  <data name="Lvm_Standby" xml:space="preserve">
+    <value>LIDAR  EN ESPERA</value>
+  </data>
+  <data name="Lvm_None" xml:space="preserve">
+    <value>NINGUNA VALIDACIÓN SOLICITADA</value>
+  </data>
+  <data name="Lvm_Header" xml:space="preserve">
+    <value>LIDAR  {0}x{1}</value>
+  </data>
+  <data name="Fav_Header" xml:space="preserve">
+    <value>AGENTE DE CAMPO  SEG {0}</value>
+  </data>
+  <data name="Fav_Barrier" xml:space="preserve">
+    <value>BARRERA: ESCRIBE '{0}'</value>
+  </data>
+  <data name="Fav_BarrierOpen" xml:space="preserve">
+    <value>BARRERA ABIERTA</value>
+  </data>
+  <data name="Fav_Hidden" xml:space="preserve">
+    <value>OCULTO</value>
+  </data>
+  <data name="Fav_AgentDown" xml:space="preserve">
+    <value>AGENTE CAÍDO ({0})</value>
+  </data>
+  <data name="Fav_SegmentClear" xml:space="preserve">
+    <value>SEGMENTO SUPERADO +{0} OP</value>
+  </data>
+  <data name="Fav_Spotted" xml:space="preserve">
+    <value>¡DETECTADO! -{0} OP</value>
+  </data>
+  <data name="Cause_pit" xml:space="preserve">
+    <value>FOSO</value>
+  </data>
+  <data name="Cause_spikes" xml:space="preserve">
+    <value>PINCHOS</value>
+  </data>
+  <data name="Cause_spotted" xml:space="preserve">
+    <value>DETECTADO</value>
+  </data>
+  <data name="Cause_vitals" xml:space="preserve">
+    <value>CONSTANTES VITALES</value>
+  </data>
 </root>

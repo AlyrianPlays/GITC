@@ -27,9 +27,9 @@ namespace GITC.Core
             {
                 List<MissionDef> missions = MissionCatalog.ForCompany(c.id);
                 int done = missions.FindAll(m => context.saveManager.IsMissionCompleted(m.id)).Count;
-                lines.Add((c.name + (c.isPrior ? " (prior)" : "")).PadRight(20) + (missions.Count == 0 ? "no open contracts" : done + "/" + missions.Count + " contracts completed"));
+                lines.Add((c.name + (c.isPrior ? " " + Loc.Get("World_Prior") : "")).PadRight(24) + (missions.Count == 0 ? Loc.Get("Cmd_CompanyNone") : Loc.Format("Cmd_CompanyDone", done, missions.Count)));
             }
-            lines.Add("Type select <company> to work for one.");
+            lines.Add(Loc.Get("Cmd_CompaniesHint"));
             return lines.ToArray();
         }
 
@@ -39,18 +39,19 @@ namespace GITC.Core
             Overworld world = World(context);
             Company company = context.rawArgs.Length > 0 ? world.FindCompany(context.rawArgs) : world.selectedCompany;
             if (company == null)
-                return new[] { context.rawArgs.Length > 0 ? "Unknown company: " + context.rawArgs : "No company selected. Type companies for the list." };
+                return new[] { context.rawArgs.Length > 0 ? Loc.Format("Cmd_UnknownCompany", context.rawArgs) : Loc.Get("Cmd_NoCompany") };
             List<MissionDef> missions = MissionCatalog.ForCompany(company.id);
             if (missions.Count == 0)
-                return new[] { company.name + " has no open contracts." };
+                return new[] { Loc.Format("Cmd_NoContracts", company.name) };
             List<string> lines = new List<string>();
             for (int i = 0; i < missions.Count; i++)
             {
                 MissionDef m = missions[i];
-                string state = context.saveManager.IsMissionCompleted(m.id) ? "completed" : context.saveManager.IsMissionUnlocked(m) ? "open" : "locked";
-                lines.Add((i + 1) + ". " + (state == "locked" ? "???" : m.name).PadRight(28) + state);
+                bool completed = context.saveManager.IsMissionCompleted(m.id);
+                bool unlocked = completed || context.saveManager.IsMissionUnlocked(m);
+                lines.Add((i + 1) + ". " + (unlocked ? m.name.ToString() : "???").PadRight(32) + Loc.Get(completed ? "Cmd_StateCompleted" : unlocked ? "Cmd_StateOpen" : "Cmd_StateLocked"));
             }
-            lines.Add("Type start <number> to take one.");
+            lines.Add(Loc.Get("Cmd_StartHint"));
             return lines.ToArray();
         }
 
@@ -59,18 +60,18 @@ namespace GITC.Core
         {
             Overworld world = World(context);
             if (context.rawArgs.Length == 0)
-                return new[] { "Usage: select <company>" };
+                return new[] { Loc.Get("Cmd_UsageSelect") };
             if (context.rawArgs.ToLowerInvariant() == "none")
             {
                 world.Select(null);
-                return new[] { "Selection cleared." };
+                return new[] { Loc.Get("Cmd_SelectionCleared") };
             }
             Company company = world.FindCompany(context.rawArgs);
             if (company == null)
-                return new[] { "Unknown company: " + context.rawArgs };
+                return new[] { Loc.Format("Cmd_UnknownCompany", context.rawArgs) };
             world.Select(company);
             context.rawArgs = "";
-            List<string> lines = new List<string>() { "Connected to " + company.name + "." };
+            List<string> lines = new List<string>() { Loc.Format("Cmd_Connected", company.name) };
             lines.AddRange(ListMissions(context));
             return lines.ToArray();
         }
@@ -79,16 +80,16 @@ namespace GITC.Core
         private static string[] Start(CommandContext context)
         {
             if (context.args.Length == 0)
-                return new[] { "Usage: start <mission>" };
+                return new[] { Loc.Get("Cmd_UsageStart") };
             Overworld world = World(context);
             MissionDef def = world.FindMission(context.args[0]);
             if (def == null)
-                return new[] { world.selectedCompany == null ? "No company selected. Type companies for the list." : "No such mission: " + context.args[0] };
+                return new[] { world.selectedCompany == null ? Loc.Get("Cmd_NoCompany") : Loc.Format("Cmd_NoMission", context.args[0]) };
             if (!context.saveManager.IsMissionUnlocked(def))
-                return new[] { "That contract is locked. Complete the earlier ones first." };
+                return new[] { Loc.Get("Cmd_MissionLocked") };
             world.Select(CompanyTheme.companies.Find(c => c.id == def.companyId));
             context.currGame.currGameState.StartMission(def);
-            return new[] { "Starting " + def.name + "." };
+            return new[] { Loc.Format("Cmd_Starting", def.name) };
         }
     }
 }
