@@ -288,6 +288,8 @@ namespace GITC.Core
             if (saveManager.isDirty && currentGameState == GameStates.overworld)
                 saveManager.Save();
 
+            UpdateMusic();
+
             // TIMModule drains the typed queue while it is focused; whatever is left is dropped here
             input.ClearTyped();
         }
@@ -416,13 +418,41 @@ namespace GITC.Core
             }
         }
 
+        // What is on screen behind any menu: looks through settings to what opened them, and through pause to what it froze
+        private GameStates shownState
+        {
+            get
+            {
+                GameStates shown = currentGameState == GameStates.settings ? settingsReturnState : currentGameState;
+                return shown == GameStates.pause ? pausedState : shown;
+            }
+        }
+
+        private void UpdateMusic()
+        {
+            switch (shownState)
+            {
+                case GameStates.mainmenu:
+                    currGame.audio?.PlayMusic("music_menu");
+                    break;
+                case GameStates.overworld:
+                    currGame.audio?.PlayMusic("music_overworld");
+                    break;
+                case GameStates.play:
+                    if (currMission != null)
+                        currGame.audio?.PlayMissionMusic(currMission);
+                    break;
+                default:
+                    // Scenes keep whatever was playing
+                    break;
+            }
+        }
+
         // Draws the modules (call with no SpriteBatch open)
         public void Draw(SpriteBatch spriteBatch)
         {
-            // Menus leave what they are covering on screen: look through settings to what opened them, and through pause to what it froze
-            GameStates shown = currentGameState == GameStates.settings ? settingsReturnState : currentGameState;
-            if (shown == GameStates.pause)
-                shown = pausedState;
+            // Menus leave what they are covering on screen
+            GameStates shown = shownState;
             if (shown == GameStates.play && currMission != null)
                 moduleManager.Draw(spriteBatch);
             else if (shown == GameStates.overworld)

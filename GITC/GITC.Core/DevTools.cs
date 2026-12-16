@@ -14,6 +14,7 @@ namespace GITC.Core
     //   type:hel           typed characters                  line:help          typed characters, then Enter
     //   click:960,540      left click (logical coordinates)  move:960,540       move the mouse
     //   shot:name          save the frame as GITC_SHOTDIR/name.png              exit
+    //   music              print what the music is doing
     // While a script runs, the real keyboard and mouse are ignored.
     internal static class DevTools
     {
@@ -95,6 +96,8 @@ namespace GITC.Core
                 }
                 else if (!step.done && step.action == "shot")
                     pendingShot = step.arg;
+                else if (!step.done && step.action == "music")
+                    Console.WriteLine("music at " + step.time.ToString(CultureInfo.InvariantCulture) + ": '" + currGame.audio.playingMusic + "' at " + Microsoft.Xna.Framework.Media.MediaPlayer.PlayPosition.TotalSeconds.ToString("0.0") + " s, volume " + Microsoft.Xna.Framework.Media.MediaPlayer.Volume.ToString("0.00"));
                 else if (step.action == "exit")
                     currGame.Exit();
                 step.done = true;

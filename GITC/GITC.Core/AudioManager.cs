@@ -25,6 +25,10 @@ namespace GITC.Core
         private bool isBroken { get; set; }
 
         public const float FADESECONDS = 0.8f;
+        // Company music without a key of its own, and the suffix of the version that takes over when time runs short
+        public const string DEFAULTMISSIONMUSIC = "music_mission";
+        public const string INTENSESUFFIX = "_intense";
+        public const float INTENSESECONDS = 30f;
 
         // Sounds for events on the module queue; him_ended depends on how it ended, so it uses its tag as well
         private static readonly Dictionary<string, string> eventSounds = new Dictionary<string, string>()
@@ -101,6 +105,23 @@ namespace GITC.Core
                 return;
             wantedMusic = wanted;
             keepPosition = samePosition;
+        }
+
+        // The song for a mission: the company's, or the general one, in its intense version (if there is one) near the end.
+        // Silence once the mission is over, so the win/lose sting stands alone.
+        public void PlayMissionMusic(Mission mission)
+        {
+            if (mission.status != MissionStatus.running)
+            {
+                PlayMusic("");
+                return;
+            }
+            Dictionary<string, Song> songs = currGame._content.songs;
+            string key = CompanyTheme.companies.Find(c => c.id == mission.def.companyId)?.musicKey;
+            if (string.IsNullOrEmpty(key) || !songs.ContainsKey(key))
+                key = DEFAULTMISSIONMUSIC;
+            bool intense = mission.timeRemaining <= INTENSESECONDS && songs.ContainsKey(key + INTENSESUFFIX);
+            PlayMusic(intense ? key + INTENSESUFFIX : key, intense);
         }
 
         // Call once per frame: runs the fades and follows the volume settings

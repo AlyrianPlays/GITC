@@ -24,7 +24,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `color` | string | `"#RRGGBB"`; must be an entry of the NES palette (`docs/THEMING.md`), off-palette colours are logged |
 | `logoOpacity` | float | Opacity of the logo behind the TIM, default 0.2 |
 | `logoKey` | string | ContentRegistry texture key |
-| `musicKey` | string | ContentRegistry song key (optional) |
+| `musicKey` | string | ContentRegistry song key for the company's missions; empty (or no such song yet) = `music_mission`. `<musicKey>_intense` takes over in the last 30 seconds if it exists (`docs/ASSETS.md`) |
 | `missionFile` | string | Path under `Data/`, e.g. `companies/swiftail.json`. Without one the company shows "no open contracts" |
 | `firstMissionUnlocked` | bool | The first mission in the file is open from the start (default true) |
 | `unlockFlag` | string | Save flag needed before the overworld shows the company; empty = always shown. The two previous companies and Whiteout have one |
