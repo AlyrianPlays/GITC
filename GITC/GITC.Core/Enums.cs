@@ -22,6 +22,21 @@ namespace GITC.Core
         hide
     }
 
+    // Animation names in Content/Data/animations/*.json, Name_Direction (E = facing right, W = facing left)
+    public enum SpriteAnimations
+    {
+        Idle_E,
+        Idle_W,
+        Run_E,
+        Run_W,
+        Jump_E,
+        Jump_W,
+        Hide_E,
+        Hide_W,
+        Dead_E,
+        Dead_W
+    }
+
     public enum SpriteType
     {
         player,

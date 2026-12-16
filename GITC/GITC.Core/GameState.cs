@@ -20,9 +20,10 @@ namespace GITC.Core
 {
     internal class GameState
     {
-        public Sprite mainChar { get; set; }
-        public List<Sprite> activeSprites { get; set; }
-        public List<Sprite> elementSprites { get; set; }
+        //Deprecated: never used here; sprites belong to the modules now (AnimatedSprite, T-13.1)
+        //public Sprite mainChar { get; set; }
+        //public List<Sprite> activeSprites { get; set; }
+        //public List<Sprite> elementSprites { get; set; }
         public GameStates currentGameState { get; set; }
         public InputManager input { get; set; }
         public Mission currMission { get; set; }
@@ -83,7 +84,7 @@ namespace GITC.Core
         //    // Subscribe to the text input event
         //    currGame.Window.TextInput += OnTextInput;
             //testing
-            mainChar = new Sprite();
+            //mainChar = new Sprite();
             //Deprecated: the game started straight in the debug mission before the main menu existed (T-11.6)
             //currentGameState = GameStates.play;
             currentGameState = GameStates.mainmenu;

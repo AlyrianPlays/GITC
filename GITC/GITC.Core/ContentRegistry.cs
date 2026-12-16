@@ -150,6 +150,12 @@ namespace GITC.Core
                 System.Diagnostics.Debug.WriteLine("ContentRegistry: " + message);
         }
 
+        // True if there is real art behind a key (GetTexture would not return the placeholder)
+        public bool HasTexture(string key)
+        {
+            return !string.IsNullOrEmpty(key) && textures.ContainsKey(key);
+        }
+
         public Texture2D GetTexture(string key)
         {
             if (textures.TryGetValue(key, out Texture2D tex))

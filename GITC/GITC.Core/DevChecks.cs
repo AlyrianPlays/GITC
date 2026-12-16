@@ -743,6 +743,22 @@ namespace GITC.Core
             foreach (string k in heard) heardCounts[k] = heardCounts.TryGetValue(k, out int n) ? n + 1 : 1;
             System.Diagnostics.Debug.WriteLine("DevChecks sounds: " + string.Join(", ", System.Linq.Enumerable.Select(heardCounts, kv => kv.Key + " x" + kv.Value)) + " (expect request, him start, 2 tones, command fail, jump, 10 ticks), unknown keys so far=" + string.Join(",", unknownSounds));
 
+            // T-13.1: frames advance and loop or stop, a missing direction is mirrored, and a set without art loads as null
+            AnimationSetDef animSet = System.Text.Json.JsonSerializer.Deserialize<AnimationSetDef>(@"{ ""id"": ""check"", ""textureKey"": ""check_sheet"", ""frameWidth"": 8, ""frameHeight"": 10, ""scale"": 2,
+                ""animations"": { ""Idle_E"": { ""frames"": [ 0, 1 ], ""fps"": 2 }, ""Run_E"": { ""frames"": [ 4, 5, 6 ], ""fps"": 10 }, ""Dead_E"": { ""frames"": [ 2, 3 ], ""fps"": 4, ""loop"": false } } }", DataLoader.options);
+            AnimatedSprite anim = new AnimatedSprite(animSet, new Microsoft.Xna.Framework.Graphics.Texture2D(game.GraphicsDevice, 32, 20));
+            string animFrames = "";
+            for (int i = 0; i < 5; i++) { animFrames += anim.CurrentFrame(); anim.Update(0.5f); }
+            anim.Play(SpriteAnimations.Dead_W);
+            animFrames += " ";
+            for (int i = 0; i < 4; i++) { animFrames += anim.CurrentFrame(); anim.Update(0.25f); }
+            bool animFlipped = anim.isFlipped;
+            anim.Play(SpriteAnimations.Run_E);
+            anim.Update(0.11f);
+            anim.Play(SpriteAnimations.Run_E);
+            System.Diagnostics.Debug.WriteLine("DevChecks animation: idle+dead frames=" + animFrames + " (expect 01010 2333), west mirrored=" + animFlipped + ", frame 5 source=" + anim.SourceRect() + " flipped=" + anim.isFlipped + " (expect X:8 Y:10, False), set without art=" + (AnimatedSprite.Load(game._content, "nope") == null));
+            anim.texture.Dispose();
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);
