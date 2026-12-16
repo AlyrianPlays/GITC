@@ -16,8 +16,9 @@ namespace GITC.Core
                 while (rest.Length > maxChars)
                 {
                     int cut = rest.LastIndexOf(' ', maxChars);
-                    // A single word longer than the line is cut where it is
-                    if (cut <= 0)
+                    int wordEnd = cut < 0 ? -1 : rest.IndexOf(' ', cut + 1);
+                    // A single word longer than the line is cut where the line ends
+                    if (cut <= 0 || (wordEnd < 0 ? rest.Length : wordEnd) - cut - 1 > maxChars)
                     {
                         lines.Add(rest.Substring(0, maxChars));
                         rest = rest.Substring(maxChars);

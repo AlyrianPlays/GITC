@@ -4,7 +4,7 @@
   { "name": "echo",
     "description": { "en": "Print text back to the console", "es": "Repite un texto en la consola", "fr": "Répète un texte dans la console" } },
   { "name": "help",
-    "description": { "en": "List the commands you can use", "es": "Muestra los comandos disponibles", "fr": "Affiche les commandes disponibles" } },
+    "description": { "en": "List the commands, or explain one: help <name>", "es": "Muestra los comandos o explica uno: help <nombre>", "fr": "Affiche les commandes ou en explique une : help <nom>" } },
   { "name": "clear",
     "description": { "en": "Clear the console", "es": "Limpia la consola", "fr": "Vide la console" } },
   { "name": "listdir",   "aliases": [ "ls", "dir" ],

@@ -787,7 +787,7 @@ namespace GITC.Core
                 System.Resources.ResourceSet own = code == Localization.LocalizationManager.DEFAULT_CULTURE_CODE ? resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false) : resources.GetResourceSet(new System.Globalization.CultureInfo(code), true, false);
                 foreach (System.Collections.DictionaryEntry entry in resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false))
                 {
-                    string text = own.GetString((string)entry.Key);
+                    string text = own.GetString((string)entry.Key)?.Replace("\r", "");
                     locKeys++;
                     if (text == null)
                         locProblems.Add(code + " lacks " + entry.Key);
@@ -796,8 +796,12 @@ namespace GITC.Core
                         for (int slot = 0; slot < 4; slot++)
                             if (text.Contains("{" + slot + "}") != ((string)entry.Value).Contains("{" + slot + "}"))
                                 locProblems.Add(code + " " + entry.Key + " slot " + slot);
+                        if (((string)entry.Key).StartsWith("Help_"))
+                            foreach (string helpLine in text.Split('\n'))
+                                if (helpLine.TrimEnd('\r').Length > tim.lineColumns)
+                                    locProblems.Add(code + " " + entry.Key + " has a line of " + helpLine.Length);
                         foreach (char letter in text)
-                            if (!consoleFont.Characters.Contains(letter))
+                            if (letter != '\n' && !consoleFont.Characters.Contains(letter))
                                 locProblems.Add(code + " " + entry.Key + " has no glyph for U+" + ((int)letter).ToString("X4"));
                     }
                 }
@@ -813,6 +817,44 @@ namespace GITC.Core
             }
             Localization.LocalizationManager.SetCulture(languageBefore);
             System.Diagnostics.Debug.WriteLine("DevChecks languages: " + locKeys + " texts in " + string.Join(", ", Localization.LocalizationManager.GetLanguageCodes()) + ", problems=" + locProblems.Count + " " + string.Join("; ", locProblems.GetRange(0, Math.Min(5, locProblems.Count))) + picked);
+
+            // T-16.2: every Swiftail level can be finished on foot (gates open by themselves here)
+            foreach (string id in new[] { "swiftail_01", "swiftail_02", "swiftail_03" })
+            {
+                FavLevelDef levelDef = FAVModule.LoadLevel("fav/" + id + ".json");
+                FavWorld level = new FavWorld(levelDef) { alertness = 1.5f };
+                int levelHits = 0, levelDeaths = 0;
+                string levelCauses = "";
+                level.onDeath = cause => { levelDeaths++; levelCauses += cause + "@" + (int)(level.agentPosition.X / level.tileSize) + " "; };
+                level.onDamaged = e => levelHits++;
+                level.onBarrierTouched = b => level.OpenBarrier(b.id);
+                int levelFrames = 0;
+                while (levelFrames < 60 * 120 && level.agentCenter.X < (levelDef.goalX + 0.5f) * level.tileSize)
+                {
+                    if (level.isAgentDown)
+                        level.Respawn();
+                    MissionBot.Walk(level);
+                    level.Update(1f / 60f);
+                    level.moveDirection = 0;
+                    level.jumpRequested = false;
+                    levelFrames++;
+                }
+                System.Diagnostics.Debug.WriteLine("DevChecks level " + id + ": " + level.columns + "x" + level.rows + ", goal in " + (levelFrames / 60f).ToString("0.0") + "s, deaths=" + levelDeaths + " " + levelCauses + "hits=" + levelHits);
+            }
+            // T-16.1: the three missions played by the bot: a quick player, a slow one who makes mistakes, and nobody at all
+            foreach (MissionDef def in MissionCatalog.ForCompany("swiftail"))
+            {
+                for (int run = 1; run <= 3; run++)
+                {
+                    def.seed = run;
+                    System.Diagnostics.Debug.WriteLine("DevChecks bot " + def.id + " seed " + run + ": quick " + new MissionBot(game, def, 0.5f, 7f, 0.25f, 0f, run).Play()
+                                                       + " | slow " + new MissionBot(game, def, 1.2f, 3f, 0.5f, 0.02f, run).Play());
+                }
+                Mission idle = new Mission(game, def);
+                RunMission(game, idle, def.durationSeconds + 1);
+                System.Diagnostics.Debug.WriteLine("DevChecks bot " + def.id + ": nobody playing " + idle.status + " " + idle.operatorPoints + " OP, " + idle.timeRemaining.ToString("0") + "s left");
+                def.seed = 0;
+            }
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });

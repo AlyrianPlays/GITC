@@ -510,4 +510,40 @@
   <data name="Cause_vitals" xml:space="preserve">
     <value>CONSTANTES VITALES</value>
   </data>
+  <data name="Help_Topics" xml:space="preserve">
+    <value>Más: help &lt;comando&gt;, o help tim, fav, lvm, vm, him, pm</value>
+  </data>
+  <data name="Help_Aliases" xml:space="preserve">
+    <value>También: {0}</value>
+  </data>
+  <data name="Help_tim" xml:space="preserve">
+    <value>TIM, la consola. Arriba a la izquierda, F1.
+Aquí se escriben los comandos. Cuando diga REQUERIDO, escribe esas palabras a tiempo.
+Arriba y Abajo recuperan lo escrito, RePág y AvPág desplazan el texto.</value>
+  </data>
+  <data name="Help_fav" xml:space="preserve">
+    <value>FAV, el agente de campo. Abajo a la izquierda, F2.
+A y D andan, ESPACIO salta, S esconde al agente y lo levanta. Nadie ve a un agente escondido.
+Las puertas piden un comando en la consola. Llegar al otro lado da puntos.</value>
+  </data>
+  <data name="Help_lvm" xml:space="preserve">
+    <value>LVM, el lidar. Arriba a la derecha, F3.
+W, A, S y D llevan el punto a la salida, un paso por tecla.
+Un giro equivocado cuesta puntos y reinicia el laberinto.</value>
+  </data>
+  <data name="Help_vm" xml:space="preserve">
+    <value>VM, las constantes del agente. Abajo a la derecha, F4.
+El verde está bien, el rojo no: la consola pedirá el comando que ayuda.
+calm y stimulate: ritmo cardíaco. reassure: cordura. warm y cool: temperatura.</value>
+  </data>
+  <data name="Help_him" xml:space="preserve">
+    <value>HIM, el dial. Esquina inferior derecha.
+Bloquea todo lo demás. Mira qué botones se encienden y repítelos en el mismo orden:
+haz clic, usa las flechas, o del 1 al 4.</value>
+  </data>
+  <data name="Help_pm" xml:space="preserve">
+    <value>PM, los dos indicadores de arriba a la derecha.
+El reloj y tus Puntos de Operador. Aguanta hasta que el reloj llegue a cero.
+Los errores cuestan puntos. Sin puntos, pierdes el contrato.</value>
+  </data>
 </root>

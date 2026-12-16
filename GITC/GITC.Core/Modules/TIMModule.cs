@@ -169,27 +169,28 @@ namespace GITC.Core
             onKeyTyped?.Invoke(key);
         }
 
+        //Deprecated, cut words in half; TextTools.WordWrap is used now
         // Splits text into console-width lines; explicit line breaks are kept, an empty line stays one empty line
-        public static List<string> WrapLines(string text, int columns)
-        {
-            List<string> lines = new List<string>();
-            foreach (string part in text.Replace("\r\n", "\n").Split('\n'))
-            {
-                if (part.Length == 0)
-                {
-                    lines.Add("");
-                    continue;
-                }
-                for (int i = 0; i < part.Length; i += columns)
-                    lines.Add(part.Substring(i, Math.Min(columns, part.Length - i)));
-            }
-            return lines;
-        }
+        //public static List<string> WrapLines(string text, int columns)
+        //{
+        //    List<string> lines = new List<string>();
+        //    foreach (string part in text.Replace("\r\n", "\n").Split('\n'))
+        //    {
+        //        if (part.Length == 0)
+        //        {
+        //            lines.Add("");
+        //            continue;
+        //        }
+        //        for (int i = 0; i < part.Length; i += columns)
+        //            lines.Add(part.Substring(i, Math.Min(columns, part.Length - i)));
+        //    }
+        //    return lines;
+        //}
 
         // Wraps text and adds it as the newest lines, in reading order
         public void AddHistoryLines(string text)
         {
-            foreach (string line in WrapLines(text, lineColumns))
+            foreach (string line in TextTools.WordWrap(text, lineColumns))
                 history.Insert(0, line);
             if (history.Count > HISTORYLIMIT)
                 history.RemoveRange(HISTORYLIMIT, history.Count - HISTORYLIMIT);

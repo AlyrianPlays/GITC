@@ -510,4 +510,40 @@
   <data name="Cause_vitals" xml:space="preserve">
     <value>SIGNES VITAUX</value>
   </data>
+  <data name="Help_Topics" xml:space="preserve">
+    <value>Plus : help &lt;commande&gt;, ou help tim, fav, lvm, vm, him, pm</value>
+  </data>
+  <data name="Help_Aliases" xml:space="preserve">
+    <value>Aussi : {0}</value>
+  </data>
+  <data name="Help_tim" xml:space="preserve">
+    <value>TIM, la console. En haut à gauche, F1.
+Tapez les commandes ici. Quand elle affiche REQUIS, tapez ces mots avant la fin du temps.
+Haut et Bas rappellent vos saisies, PgPréc et PgSuiv font défiler.</value>
+  </data>
+  <data name="Help_fav" xml:space="preserve">
+    <value>FAV, l'agent de terrain. En bas à gauche, F2.
+A et D marchent, ESPACE saute, S cache l'agent et le relève. Personne ne voit un agent caché.
+Les portes demandent une commande sur la console. Le bout du site rapporte des points.</value>
+  </data>
+  <data name="Help_lvm" xml:space="preserve">
+    <value>LVM, le lidar. En haut à droite, F3.
+W, A, S et D mènent le point à la sortie, un pas par touche.
+Une erreur coûte des points et le labyrinthe recommence.</value>
+  </data>
+  <data name="Help_vm" xml:space="preserve">
+    <value>VM, les signes vitaux de l'agent. En bas à droite, F4.
+Vert, tout va bien ; rouge, non : la console demande alors la bonne commande.
+calm et stimulate : cœur. reassure : santé mentale. warm et cool : température.</value>
+  </data>
+  <data name="Help_him" xml:space="preserve">
+    <value>HIM, le cadran. Coin inférieur droit.
+Il bloque tout le reste. Regardez quels boutons s'allument, puis répétez-les dans l'ordre :
+cliquez, utilisez les flèches, ou 1 à 4.</value>
+  </data>
+  <data name="Help_pm" xml:space="preserve">
+    <value>PM, les deux affichages en haut à droite.
+Le chrono et vos Points d'Opérateur. Tenez jusqu'à ce que le chrono arrive à zéro.
+Les erreurs coûtent des points. Sans points, le contrat est perdu.</value>
+  </data>
 </root>

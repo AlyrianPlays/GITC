@@ -36,8 +36,11 @@ namespace GITC.Core
         }
 
         // help: the commands usable here (right scope, requirements met), without hidden ones that are still undiscovered
+        // help <module>: what a module is for and its keys. help <command>: one command.
         private static string[] Help(CommandContext context)
         {
+            if (context.args.Length > 0)
+                return HelpTopic(context, context.args[0]);
             List<string> lines = new List<string>();
             foreach (CommandDef def in context.registry.defs)
             {
@@ -46,6 +49,21 @@ namespace GITC.Core
                 lines.Add(def.name.PadRight(12) + def.description);
             }
             lines.Sort(StringComparer.OrdinalIgnoreCase);
+            lines.Add(Loc.Get("Help_Topics"));
+            return lines.ToArray();
+        }
+
+        private static string[] HelpTopic(CommandContext context, string topic)
+        {
+            if (Enum.TryParse(topic, true, out ModuleTypes module) && Enum.IsDefined(module) && !int.TryParse(topic, out _))
+                return Loc.Get("Help_" + module).Split('\n');
+            CommandDef def = context.registry.Find(topic);
+            // A command the player can't use or doesn't know about yet is not confirmed to exist
+            if (def == null || !context.registry.IsListed(def, context.saveManager) || !context.registry.IsAvailable(def, context.scope, context.saveManager))
+                return new[] { Loc.Format("Cmd_NotFound", topic) };
+            List<string> lines = new List<string>() { def.name.PadRight(12) + def.description };
+            if (def.aliases.Count > 0)
+                lines.Add(Loc.Format("Help_Aliases", string.Join(", ", def.aliases)));
             return lines.ToArray();
         }
 

@@ -510,4 +510,40 @@
   <data name="Cause_vitals" xml:space="preserve">
     <value>VITALS</value>
   </data>
+  <data name="Help_Topics" xml:space="preserve">
+    <value>More: help &lt;command&gt;, or help tim, fav, lvm, vm, him, pm</value>
+  </data>
+  <data name="Help_Aliases" xml:space="preserve">
+    <value>Also: {0}</value>
+  </data>
+  <data name="Help_tim" xml:space="preserve">
+    <value>TIM, the console. Upper left, F1.
+Type commands here. When it says REQUIRED, type those words before the time runs out.
+Up and Down bring back what you typed, PgUp and PgDn scroll.</value>
+  </data>
+  <data name="Help_fav" xml:space="preserve">
+    <value>FAV, the field agent. Lower left, F2.
+A and D walk, SPACE jumps, S hides and stands up again. Nobody sees a hidden agent.
+Gates ask for a command on the console. The far side of the site earns points.</value>
+  </data>
+  <data name="Help_lvm" xml:space="preserve">
+    <value>LVM, the lidar. Upper right, F3.
+W, A, S and D lead the dot to the exit, one step per key.
+A wrong turn costs points and starts the maze over.</value>
+  </data>
+  <data name="Help_vm" xml:space="preserve">
+    <value>VM, the agent's vitals. Lower right, F4.
+Green is fine, red is not: the console then asks for the command that helps.
+calm and stimulate: heart rate. reassure: sanity. warm and cool: temperature.</value>
+  </data>
+  <data name="Help_him" xml:space="preserve">
+    <value>HIM, the dial. Lower right corner.
+It locks everything else. Watch which buttons light up, then repeat them in the same order:
+click them, use the arrow keys, or 1 to 4.</value>
+  </data>
+  <data name="Help_pm" xml:space="preserve">
+    <value>PM, the two displays at the top right.
+The clock, and your Operator Points. Last until the clock reaches zero.
+Mistakes cost points. With none left, the contract is lost.</value>
+  </data>
 </root>

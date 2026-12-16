@@ -1,9 +1,103 @@
 {
-  // Outline only: the missions are written out in full with the Swiftail content
+  // Swiftail, the first company: three missions that add modules one step at a time. Names and messages are placeholder text.
+  //   1 First Delivery  TIM + FAV                 learn the two main screens
+  //   2 Night Shift     + LVM + VM                guards, vitals, one maze
+  //   3 Fox Hunt        + HIM                     everything, at random times
+  // Numbers checked with the test bot (MissionBot, GITC_DEVCHECKS=1); still to be tuned by playing.
   "companyId": "swiftail",
   "missions": [
-    { "id": "swiftail_01", "name": "First Delivery", "description": "Walk the agent through a quiet site.", "unlockedByDefault": true, "unlocks": [ "swiftail_02" ] },
-    { "id": "swiftail_02", "name": "Night Shift", "description": "The guards are awake this time.", "unlocks": [ "swiftail_03" ] },
-    { "id": "swiftail_03", "name": "Fox Hunt", "description": "Everything at once." }
+    {
+      "id": "swiftail_01",
+      "name": { "en": "First Delivery", "es": "Primera entrega", "fr": "Première livraison" },
+      "description": { "en": "Walk the agent through a quiet site.", "es": "Guía al agente por un lugar tranquilo.", "fr": "Guidez l'agent dans un site calme." },
+      "unlockedByDefault": true,
+      "unlocks": [ "swiftail_02" ],
+      "introSceneId": "tutorial",
+      "durationSeconds": 120,
+      "startingOps": 100,
+      // Ignoring the console costs the contract: four requests at 30 points each
+      "penalties": { "command_failed": 30 },
+      "activeModules": [ "tim", "fav" ],
+      "modules": [
+        { "module": "fav", "favLevelFile": "fav/swiftail_01.json" }
+      ],
+      "events": [
+        { "atSecond": 1, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: Lower left is your agent. F2, then A/D to walk, SPACE to jump, S to hide.",
+          "es": "CENTRAL: Abajo a la izquierda está tu agente. F2, y luego A/D para andar, ESPACIO para saltar, S para esconderse.",
+          "fr": "CENTRAL : En bas à gauche, votre agent. F2, puis A/D pour marcher, ESPACE pour sauter, S pour se cacher." } } },
+        { "atSecond": 14, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: There is a gate ahead. It opens from this console: type what it asks for, then F2 again.",
+          "es": "CENTRAL: Hay una puerta más adelante. Se abre desde esta consola: escribe lo que pida y vuelve con F2.",
+          "fr": "CENTRAL : Il y a une porte plus loin. Elle s'ouvre depuis cette console : tapez ce qu'elle demande, puis F2." } } },
+        { "atSecond": 32, "type": "command_required", "args": { "command": "check in", "seconds": 15 } },
+        { "atSecond": 55, "type": "command_required", "args": { "command": "confirm delivery", "seconds": 15 } },
+        { "atSecond": 70, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: Each trip to the far side earns points back. Type help fav if you need a reminder.",
+          "es": "CENTRAL: Cada viaje hasta el otro lado devuelve puntos. Escribe help fav si necesitas un recordatorio.",
+          "fr": "CENTRAL : Chaque trajet jusqu'au bout rapporte des points. Tapez help fav pour un rappel." } } },
+        { "atSecond": 78, "type": "command_required", "args": { "command": "sync clock", "seconds": 15 } },
+        { "atSecond": 100, "type": "command_required", "args": { "command": "sign off", "seconds": 15 } }
+      ]
+    },
+    {
+      "id": "swiftail_02",
+      "name": { "en": "Night Shift", "es": "Turno de noche", "fr": "Service de nuit" },
+      "description": { "en": "The guards are awake this time.", "es": "Esta vez los guardias están despiertos.", "fr": "Cette fois, les gardes sont réveillés." },
+      "unlocks": [ "swiftail_03" ],
+      "durationSeconds": 150,
+      "startingOps": 100,
+      "activeModules": [ "tim", "fav", "lvm", "vm" ],
+      "modules": [
+        { "module": "fav", "favLevelFile": "fav/swiftail_02.json" },
+        { "module": "lvm", "difficulty": 1 },
+        { "module": "tim", "random": { "firstAfterSeconds": 70, "minIntervalSeconds": 28, "maxIntervalSeconds": 42, "seconds": 12, "commands": [ "sync clock", "log patrol route", "patch camera feed" ] } },
+        { "module": "vm", "random": { "firstAfterSeconds": 80, "minIntervalSeconds": 30, "maxIntervalSeconds": 45, "events": [
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": -2.2 } },
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": 2.2 } },
+          { "type": "vital_nudge", "args": { "vital": "sanity", "amount": -30 } } ] } }
+      ],
+      "events": [
+        { "atSecond": 1, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: Two more screens tonight. Lower right, the agent's vitals: if one turns red, type the command it asks for.",
+          "es": "CENTRAL: Dos pantallas más esta noche. Abajo a la derecha, las constantes del agente: si una se pone roja, escribe el comando que pida.",
+          "fr": "CENTRAL : Deux écrans de plus ce soir. En bas à droite, les signes vitaux : si l'un passe au rouge, tapez la commande demandée." } } },
+        { "atSecond": 25, "type": "vital_nudge", "args": { "vital": "temperature", "amount": -2.4 } },
+        { "atSecond": 48, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: Lidar wants a validation, upper right. WASD through the maze. One wrong turn and it starts over.",
+          "es": "CENTRAL: El lidar pide una validación, arriba a la derecha. Cruza el laberinto con WASD. Un giro equivocado y vuelta a empezar.",
+          "fr": "CENTRAL : Le lidar demande une validation, en haut à droite. Traversez le labyrinthe avec WASD. Une erreur et on recommence." } } },
+        { "atSecond": 50, "type": "maze_required", "args": { "seconds": 50 } },
+        { "atSecond": 110, "type": "maze_required", "args": { "seconds": 35 } }
+      ]
+    },
+    {
+      "id": "swiftail_03",
+      "name": { "en": "Fox Hunt", "es": "Caza del zorro", "fr": "Chasse au renard" },
+      "description": { "en": "Everything at once.", "es": "Todo a la vez.", "fr": "Tout en même temps." },
+      "durationSeconds": 180,
+      "startingOps": 100,
+      "modules": [
+        { "module": "fav", "favLevelFile": "fav/swiftail_03.json" },
+        { "module": "lvm", "difficulty": 2, "random": { "firstAfterSeconds": 45, "minIntervalSeconds": 45, "maxIntervalSeconds": 65, "seconds": 40 } },
+        { "module": "tim", "random": { "firstAfterSeconds": 30, "minIntervalSeconds": 28, "maxIntervalSeconds": 42, "seconds": 10, "commands": [ "sync clock", "reroute cameras", "jam radio", "wipe door logs" ] } },
+        { "module": "vm", "random": { "firstAfterSeconds": 35, "minIntervalSeconds": 30, "maxIntervalSeconds": 45, "events": [
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": -2.3 } },
+          { "type": "vital_nudge", "args": { "vital": "temperature", "amount": 2.3 } },
+          { "type": "vital_nudge", "args": { "vital": "sanity", "amount": -45 } } ] } },
+        { "module": "him", "him": { "sequenceLength": 4, "minIntervalSeconds": 50, "maxIntervalSeconds": 80 } }
+      ],
+      "events": [
+        { "atSecond": 1, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: They know somebody is in. If the dial locks you out, watch it and repeat it: arrow keys, or 1 to 4.",
+          "es": "CENTRAL: Saben que hay alguien dentro. Si el dial te bloquea, obsérvalo y repítelo: flechas, o del 1 al 4.",
+          "fr": "CENTRAL : Ils savent que quelqu'un est entré. Si le cadran vous bloque, observez-le et répétez : flèches, ou 1 à 4." } } },
+        { "atSecond": 15, "type": "him_started", "args": { "steps": 3 } },
+        { "atSecond": 150, "type": "tim_message", "args": { "text": {
+          "en": "DISPATCH: Thirty seconds. Hold on.",
+          "es": "CENTRAL: Treinta segundos. Aguanta.",
+          "fr": "CENTRAL : Trente secondes. Tenez bon." } } }
+      ]
+    }
   ]
 }

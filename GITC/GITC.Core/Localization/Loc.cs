@@ -26,8 +26,9 @@ namespace GITC.Core
         public static string Get(string key)
         {
             string text = Localization.Resources.ResourceManager.GetString(key, CultureInfo.CurrentUICulture);
+            // Line breaks come as \r\n when the .resx was saved by Visual Studio, and the font has no \r
             if (text != null)
-                return text;
+                return text.Replace("\r", "");
             if (warned.Add(key))
                 System.Diagnostics.Debug.WriteLine("Loc: no text for '" + key + "'");
             return key;

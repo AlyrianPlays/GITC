@@ -100,6 +100,9 @@ namespace GITC.Core
                 return true;
             Company company = CompanyTheme.companies.Find(c => c.id == def.companyId);
             List<MissionDef> missions = MissionCatalog.ForCompany(def.companyId);
+            // Won a mission that unlocks this one, but before this one existed: an old save still gets new missions
+            if (missions.Exists(m => IsMissionCompleted(m.id) && m.unlocks.Contains(def.id)))
+                return true;
             return company != null && company.firstMissionUnlocked && missions.Count > 0 && missions[0].id == def.id;
         }
 

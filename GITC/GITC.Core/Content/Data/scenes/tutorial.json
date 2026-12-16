@@ -1,0 +1,40 @@
+{
+  // Played before the first Swiftail mission until it has been won. Placeholder text: it explains the controls, the story comes later.
+  "id": "tutorial",
+  "title": { "en": "FIRST CONTRACT", "es": "PRIMER CONTRATO", "fr": "PREMIER CONTRAT" },
+  "lines": [
+    {
+      "speaker": { "en": "Dispatch", "es": "Central", "fr": "Central" },
+      "text": {
+        "en": "Operator, you are connected. You sit in the chair; somebody else does the walking. Keep them alive until the clock runs out.",
+        "es": "Operador, la conexión está lista. Tú te quedas en la silla; otra persona pone las piernas. Mantenla con vida hasta que se acabe el tiempo.",
+        "fr": "Opérateur, la connexion est établie. Vous restez sur la chaise ; quelqu'un d'autre marche pour vous. Gardez cette personne en vie jusqu'à la fin du chrono."
+      }
+    },
+    {
+      "speaker": { "en": "Dispatch", "es": "Central", "fr": "Central" },
+      "text": {
+        "en": "Upper left is your console, F1. Lower left is the field agent, F2. Only one listens to you at a time: press the key or click the screen.",
+        "es": "Arriba a la izquierda está tu consola, F1. Abajo a la izquierda, el agente de campo, F2. Solo te escucha uno a la vez: pulsa la tecla o haz clic en la pantalla.",
+        "fr": "En haut à gauche, votre console : F1. En bas à gauche, l'agent de terrain : F2. Un seul vous écoute à la fois : appuyez sur la touche ou cliquez sur l'écran."
+      }
+    },
+    {
+      "speaker": { "en": "Dispatch", "es": "Central", "fr": "Central" },
+      "text": {
+        "en": "When the console says REQUIRED, type those words before the time runs out. Every mistake costs Operator Points. At zero, the contract is lost.",
+        "es": "Cuando la consola diga REQUERIDO, escribe esas palabras antes de que se acabe el tiempo. Cada error cuesta Puntos de Operador. Con cero, pierdes el contrato.",
+        "fr": "Quand la console affiche REQUIS, tapez ces mots avant la fin du temps. Chaque erreur coûte des Points d'Opérateur. À zéro, le contrat est perdu."
+      }
+    },
+    {
+      "speaker": "Kit",
+      "portraitKey": "logo_fox",
+      "text": {
+        "en": "It's a small parcel and a quiet building. If you get lost, type help. Try not to get lost.",
+        "es": "Es un paquete pequeño y un edificio tranquilo. Si te pierdes, escribe help. Intenta no perderte.",
+        "fr": "C'est un petit colis et un bâtiment calme. Si vous êtes perdu, tapez help. Essayez de ne pas vous perdre."
+      }
+    }
+  ]
+}
