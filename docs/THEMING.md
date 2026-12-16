@@ -43,7 +43,10 @@ Neutral theme (menus, no company selected): white, no logo.
 
 Logo sources live in `C:\Users\music\source\assets\AsepriteWork\GITC\OrgSymbols\` (e.g. `Kitserix.png` for Swiftail).
 Imported assets are named `Logo_<Company>.png` in `GITC.Core/Content/` and listed in `ContentRegistry.textureManifest`.
-Companies without art yet fall back to the registry's magenta placeholder texture.
+All eight companies have their logo; a key without art falls back to the registry's magenta placeholder texture.
+
+The overworld's CLIENT panel also draws the selected company's logo at full strength, 320 px square (5 px per art pixel,
+`CompanyTheme.PANELLOGOSIZE`). Scenes can show one through a line's `portraitKey` (256 px, 4 px per art pixel).
 
 ## Changing the look
 

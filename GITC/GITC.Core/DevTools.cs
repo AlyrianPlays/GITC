@@ -127,6 +127,15 @@ namespace GITC.Core
                 texture.SetData(pixels);
                 content.textures[sheet.key] = texture;
             }
+            foreach (Vitals v in Enum.GetValues(typeof(Vitals)))
+            {
+                Color[] pixels = new Color[16 * 16];
+                for (int i = 0; i < pixels.Length; i++)
+                    pixels[i] = Math.Abs(i % 16 - 8) + Math.Abs(i / 16 - 8) <= 4 + (int)v ? Color.White : Color.Transparent;
+                Texture2D icon = new Texture2D(device, 16, 16);
+                icon.SetData(pixels);
+                content.textures["icon_" + v] = icon;
+            }
         }
 
         public static KeyboardState GetKeyboard()

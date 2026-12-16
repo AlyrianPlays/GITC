@@ -17,6 +17,8 @@ namespace GITC.Core
         public const int GRAPHY = 16;
         public const int GRAPHWIDTH = 520;
         public const int GRAPHHEIGHT = 128;
+        // 16x16 art at x4
+        public const int ICONSIZE = 64;
         // ECG: one sample every 0.02 s, 2 px wide (about 5 s on screen). Value graphs: one sample every 0.25 s, 4 px wide (about 32 s).
         public const float ECGSTEP = 0.02f;
         public const int ECGPIXELS = 2;
@@ -175,6 +177,11 @@ namespace GITC.Core
                 else
                     status = vital.state == VitalStates.warning ? "WARNING" : "NORMAL";
                 spriteBatch.DrawString(font, status, new Vector2(row.X + 16, row.Y + 100), model.isDead ? Color.Red : color);
+
+                // Icon in the state colour (the art is white), once there is one
+                string iconKey = "icon_" + v;
+                if (currGame._content.HasTexture(iconKey))
+                    spriteBatch.Draw(currGame._content.GetTexture(iconKey), new Rectangle(row.X + GRAPHX - ICONSIZE - 12, row.Y + GRAPHY + GRAPHHEIGHT - ICONSIZE, ICONSIZE, ICONSIZE), color);
 
                 DrawGraph(spriteBatch, pixel, row, v, vital, color);
             }

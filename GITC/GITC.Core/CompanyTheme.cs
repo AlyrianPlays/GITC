@@ -9,6 +9,8 @@ namespace GITC.Core
     {
         // Logos are drawn this many pixels square: 64x64 art at 7 px per art pixel, fits the 480 px TIM region
         public const int LOGOSIZE = 448;
+        // Full-strength logo in the overworld panel. The logos are 64x64 art, so any whole multiple of 64 stays crisp.
+        public const int PANELLOGOSIZE = 320;
 
         public string companyId { get; set; }
         // NES palette colour applied to HUD_ScreenOverlay.png

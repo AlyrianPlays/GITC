@@ -106,7 +106,7 @@ Used when a mission's `fav` `ModuleConfig` names it in `favLevelFile`; otherwise
 | `enemies` | `[]` | `FavEnemyDef` list (below) |
 | `barriers` | `[]` | `FavBarrierDef` list (below) |
 
-- `FavEnemyDef`: `id`, `x`, `y` (start tile, row it stands in), `patrolFromX`, `patrolToX` (equal = stationary guard), `speed` (2 tiles/s), `sightRange` (6 tiles), `detectSeconds` (0.6, time in view before it spots the agent), `lethal` (true: spotting kills; false: costs `damage` OPs, knocks the agent back, 2 s grace), `damage` (10), `facing` (1 = right, -1 = left). Hidden agents are never seen; walls block sight.
+- `FavEnemyDef`: `id`, `x`, `y` (start tile, row it stands in), `patrolFromX`, `patrolToX` (equal = stationary guard), `speed` (2 tiles/s), `sightRange` (6 tiles), `detectSeconds` (0.6, time in view before it spots the agent), `lethal` (true: spotting kills; false: costs `damage` OPs, knocks the agent back, 2 s grace), `damage` (10), `facing` (1 = right, -1 = left), `spriteId` (animation set under `Data/animations/`, default `guard`). Hidden agents are never seen; walls block sight.
 - `FavBarrierDef`: `id`, `x`, `y` (top row), `height` (1), `command`, `seconds` (10). Solid until the TIM answers: touching it raises `command_required` (tag = `command`, amount = `seconds`); `command_satisfied` opens it for the rest of the segment, `command_failed` leaves it shut and it can be asked again after 1.5 s.
 
 ## `commands.json` — `List<CommandDef>`

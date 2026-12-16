@@ -34,13 +34,24 @@ namespace GITC.Core
             { "hud", "HUD" },
             { "hud_screen_overlay", "HUD_ScreenOverlay" },
             // Company logos (key = Company.logoKey in companies.json)
-            { "logo_fox", "Logo_Swiftail" }
+            { "logo_fox", "Logo_Swiftail" },
+            { "logo_lion", "Logo_Priden" },
+            { "logo_serpent", "Logo_Slithiss" },
+            { "logo_tome_scarf", "Logo_Wisdus" },
+            { "logo_otter", "Logo_WisdusPrior" },
+            { "logo_dragon", "Logo_HighmountPrior" },
+            { "logo_kraken", "Logo_Deepward" },
+            { "logo_wolf", "Logo_Whiteout" }
         };
         // Art that has not been made yet: the code draws something simple until the file is added (docs/ASSETS.md)
         public static readonly Dictionary<string, string> optionalTextureManifest = new Dictionary<string, string>()
         {
             { "fav_agent", "Sprites/Fav_Agent" },
-            { "fav_guard", "Sprites/Fav_Guard" }
+            { "fav_guard", "Sprites/Fav_Guard" },
+            // Vital Monitor, one per Vitals member: icon_<name>
+            { "icon_heart_rate", "Sprites/Icon_HeartRate" },
+            { "icon_sanity", "Sprites/Icon_Sanity" },
+            { "icon_temperature", "Sprites/Icon_Temperature" }
         };
         public static readonly Dictionary<string, string> fontManifest = new Dictionary<string, string>()
         {

@@ -121,7 +121,17 @@ namespace GITC.Core
                 return;
             }
             spriteBatch.DrawString(font, selectedCompany.name.ToUpper() + (selectedCompany.isPrior ? " (PRIOR)" : ""), new Vector2(region.X + MARGIN, y), Color.White, 0f, Vector2.Zero, 3f, SpriteEffects.None, 0f);
-            spriteBatch.DrawString(font, "CEO: " + selectedCompany.ceo, new Vector2(region.X + MARGIN, y + font.LineSpacing * 4), Color.Gray);
+            // {player} = the player's own company, which they are not supposed to know
+            spriteBatch.DrawString(font, "CEO: " + selectedCompany.ceo.Replace("{player}", "[REDACTED]"), new Vector2(region.X + MARGIN, y + font.LineSpacing * 4), Color.Gray);
+
+            // The logo as authored, at full strength (behind the console it is only a faint mark)
+            if (!string.IsNullOrEmpty(selectedCompany.logoKey))
+                spriteBatch.Draw(currGame._content.GetTexture(selectedCompany.logoKey),
+                                 new Rectangle(region.Right - CompanyTheme.PANELLOGOSIZE - 2 * MARGIN,
+                                               region.Center.Y - CompanyTheme.PANELLOGOSIZE / 2,
+                                               CompanyTheme.PANELLOGOSIZE,
+                                               CompanyTheme.PANELLOGOSIZE),
+                                 Color.White);
         }
 
         private void DrawMissionPanel(SpriteBatch spriteBatch, Rectangle region)
