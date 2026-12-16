@@ -85,8 +85,7 @@ namespace GITC.Core
                 languages.Add(cultures[i]);
             }
 
-            // TODO You should load this from a settings file or similar,
-            // based on what the user or operating system selected.
+            // Only until the save has been read: GameState then switches to the saved or system language
             var selectedLanguage = LocalizationManager.DEFAULT_CULTURE_CODE;
             LocalizationManager.SetCulture(selectedLanguage);
             currCamera = new Camera(GraphicsDevice.Viewport,

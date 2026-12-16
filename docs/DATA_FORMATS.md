@@ -37,7 +37,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | Field | Default | Notes |
 |---|---|---|
 | `id` | | Unique across all companies |
-| `companyId`, `name`, `description` | | |
+| `companyId`, `name`, `description` | | `name` and `description` can have one text per language (`docs/LOCALIZATION.md`) |
 | `durationSeconds` | 120 | Time limit |
 | `startingOps` | 100 | Operator Points at start |
 | `unlockedByDefault` | false | Open from the start. The first mission of a company is open anyway unless the company sets `firstMissionUnlocked` to false |
@@ -64,7 +64,7 @@ mission clock has run for `atSecond` seconds. Argument values can be text, numbe
 | `him_started` | `steps` (0 = the HIM config's length) | The HIM takes over |
 | `vital_nudge` | `vital`, `amount` (units, e.g. `25` bpm or `-1.5` degrees) | One-off change to a vital |
 | `vital_drift` | `vital`, `amount` (units per second) | Sets how fast a vital changes by itself (until the agent is revived) |
-| `tim_message` | `text` | Prints a line in the console |
+| `tim_message` | `text` (can have one per language) | Prints a line in the console |
 | `op_gain`, `op_penalty` | `amount`, `tag` | Changes the Operator Points |
 
 `vital` is `heart_rate`, `sanity` or `temperature`.
