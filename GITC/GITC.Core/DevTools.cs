@@ -15,6 +15,7 @@ namespace GITC.Core
     //   click:960,540      left click (logical coordinates)  move:960,540       move the mouse
     //   shot:name          save the frame as GITC_SHOTDIR/name.png              exit
     //   music              print what the music is doing        burst:glitch        trigger a ScreenEffects burst
+    //   blur / focus       pretend the window lost / got back the focus
     // While a script runs, the real keyboard and mouse are ignored.
     internal static class DevTools
     {
@@ -34,6 +35,7 @@ namespace GITC.Core
         private static double now { get; set; }
         private static Point mouse { get; set; }
         private static string pendingShot { get; set; }
+        private static bool isBlurred { get; set; }
 
         private static List<ScriptStep> steps
         {
@@ -46,6 +48,12 @@ namespace GITC.Core
         }
 
         public static bool isScripted { get { return steps.Count > 0; } }
+
+        // Scripted runs go on in the background, whatever the person at the computer is doing
+        public static bool IsWindowActive(GITCGame currGame)
+        {
+            return isScripted ? !isBlurred : currGame.IsActive;
+        }
 
         private static List<ScriptStep> Parse(string script)
         {
@@ -96,6 +104,8 @@ namespace GITC.Core
                 }
                 else if (!step.done && step.action == "shot")
                     pendingShot = step.arg;
+                else if (!step.done && (step.action == "blur" || step.action == "focus"))
+                    isBlurred = step.action == "blur";
                 else if (!step.done && step.action == "burst")
                     currGame.postProcess.Trigger(Enum.Parse<ScreenEffects>(step.arg));
                 else if (!step.done && step.action == "music")

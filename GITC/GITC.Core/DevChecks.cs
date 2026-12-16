@@ -818,6 +818,74 @@ namespace GITC.Core
             Localization.LocalizationManager.SetCulture(languageBefore);
             System.Diagnostics.Debug.WriteLine("DevChecks languages: " + locKeys + " texts in " + string.Join(", ", Localization.LocalizationManager.GetLanguageCodes()) + ", problems=" + locProblems.Count + " " + string.Join("; ", locProblems.GetRange(0, Math.Min(5, locProblems.Count))) + picked);
 
+            // T-17.1: the HIM takes over while a command is due and while a vital is critical. The other clocks keep running
+            // (GameDescription: the player has to hurry), and everything goes on normally once the dial is done.
+            Mission Crowded(out TIMModule crowdTim, out HIMModule crowdHim, out VMModule crowdVm)
+            {
+                Mission m = new Mission(game, new MissionDef() { id = "debug_crowded", durationSeconds = 120, startingOps = 100 });
+                crowdTim = (TIMModule)m.moduleManager.Get(ModuleTypes.tim);
+                crowdHim = (HIMModule)m.moduleManager.Get(ModuleTypes.him);
+                crowdVm = (VMModule)m.moduleManager.Get(ModuleTypes.vm);
+                return m;
+            }
+            void SolveDial(Mission m, HIMModule dial)
+            {
+                while (dial.puzzle != null && dial.puzzle.phase == HimPhases.playback)
+                    RunMission(game, m, 1f / 60f);
+                foreach (HimQuadrants q in dial.puzzle.sequence.ToArray())
+                    dial.puzzle.Press(q);
+                RunMission(game, m, 2f / 60f);
+            }
+            Mission crowded = Crowded(out TIMModule cTim, out HIMModule cHim, out VMModule cVm);
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.command_required, ModuleTypes.pm, 10, "open gate"));
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            RunMission(game, crowded, 1f);
+            bool lockedWhileDue = crowded.moduleManager.inputLocked && cTim.challenges.Count == 1;
+            SolveDial(crowded, cHim);
+            float leftAfterDial = cTim.challenges.Count > 0 ? cTim.challenges[0].remaining : -1f;
+            bool tookBack = !crowded.moduleManager.inputLocked && crowded.moduleManager.focusedModule == ModuleTypes.tim;
+            cTim.SubmitLine("open gate");
+            RunMission(game, crowded, 1f);
+            System.Diagnostics.Debug.WriteLine("DevChecks HIM during a command: locked=" + lockedWhileDue + ", " + leftAfterDial.ToString("0.0") + " s left after the dial, controls back on the console=" + tookBack + ", solved=" + cHim.puzzlesSolved + ", OP=" + crowded.operatorPoints + " (expect True, about 6, True, 1, 100)");
+
+            crowded = Crowded(out cTim, out cHim, out cVm);
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.command_required, ModuleTypes.pm, 10, "open gate"));
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            RunMission(game, crowded, 15f);
+            System.Diagnostics.Debug.WriteLine("DevChecks HIM and a command both missed: OP=" + crowded.operatorPoints + ", locked=" + crowded.moduleManager.inputLocked + ", pending=" + cTim.challenges.Count + " (expect 80, False, 0)");
+
+            crowded = Crowded(out cTim, out cHim, out cVm);
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.vital_nudge, ModuleTypes.pm, -30, "temperature"));
+            RunMission(game, crowded, 0.1f);
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            RunMission(game, crowded, 1f);
+            bool criticalUnderDial = cVm.model.Get(Vitals.temperature).isCritical && crowded.moduleManager.inputLocked;
+            SolveDial(crowded, cHim);
+            string askedFor = cTim.challenges.Count > 0 ? cTim.challenges[0].command : "nothing";
+            cTim.SubmitLine(askedFor);
+            RunMission(game, crowded, 0.5f);
+            System.Diagnostics.Debug.WriteLine("DevChecks HIM during a critical vital: critical and locked=" + criticalUnderDial + ", then asked for '" + askedFor + "', still critical=" + cVm.model.Get(Vitals.temperature).isCritical + ", dead=" + cVm.model.isDead + ", OP=" + crowded.operatorPoints + " (expect True, warm, False, False, 100)");
+
+            // Focus changes every frame, with requests pulling at it: always exactly one focused module
+            crowded = Crowded(out cTim, out cHim, out cVm);
+            int wrongFocus = 0;
+            for (int f = 0; f < 600; f++)
+            {
+                crowded.moduleManager.SetFocus((ModuleTypes)(f % 4));
+                if (f % 97 == 0)
+                    crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.maze_required, ModuleTypes.pm, 60));
+                RunMission(game, crowded, 1f / 60f);
+                if (crowded.moduleManager.modules.FindAll(m => m.isFocused).Count != 1 || !crowded.moduleManager.Get(crowded.moduleManager.focusedModule).isFocused)
+                    wrongFocus++;
+            }
+            // A mission can end while the dial is up; the next one starts unlocked
+            crowded = Crowded(out cTim, out cHim, out cVm);
+            crowded.timeRemaining = 2f;
+            crowded.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            RunMission(game, crowded, 3f);
+            System.Diagnostics.Debug.WriteLine("DevChecks focus: wrong in " + wrongFocus + " of 600 frames; mission over under the dial=" + crowded.status + ", next one locked=" + Crowded(out cTim, out cHim, out cVm).moduleManager.inputLocked + " (expect 0, won, False)");
+
             // T-16.2: every Swiftail level can be finished on foot (gates open by themselves here)
             foreach (string id in new[] { "swiftail_01", "swiftail_02", "swiftail_03" })
             {

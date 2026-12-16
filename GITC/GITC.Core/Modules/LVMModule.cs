@@ -26,6 +26,11 @@ namespace GITC.Core
         public float timeRemaining { get; set; }
         public int wrongTurns { get; set; }
 
+        // A request can arrive in the middle of typing: for a moment the letters W, A, S, D don't move anything,
+        // so half a command can't turn into a wrong turn
+        public const float STARTGRACESECONDS = 0.5f;
+        private float graceSeconds { get; set; }
+
         // Attempts made at the current difficulty, so a fixed seed still gives a different maze after each regeneration
         private int attempt { get; set; }
         // Colour wash after a wrong turn / solved maze, counting down from FLASHSECONDS
@@ -50,6 +55,7 @@ namespace GITC.Core
             attempt++;
             NewMaze();
             timeRemaining = seconds > 0 ? seconds : config.timeLimitSeconds;
+            graceSeconds = isFocused ? 0f : STARTGRACESECONDS;
             isChallengeActive = true;
             // Same rule as the TIM: a request pulls focus to the module
             manager?.SetFocus(ModuleTypes.lvm);
@@ -86,6 +92,7 @@ namespace GITC.Core
                 flashSeconds = Math.Max(0f, flashSeconds - (float)gameTime.ElapsedGameTime.TotalSeconds);
             if (!isChallengeActive)
                 return;
+            graceSeconds = Math.Max(0f, graceSeconds - (float)gameTime.ElapsedGameTime.TotalSeconds);
             timeRemaining -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (timeRemaining <= 0f)
                 TimedOut();
@@ -93,7 +100,7 @@ namespace GITC.Core
 
         public override void HandleInput(InputManager input)
         {
-            if (!isChallengeActive)
+            if (!isChallengeActive || graceSeconds > 0f)
                 return;
             if (input.Pressed(KeyBinds.lvm_up)) TryMove(MazeGenerator.NORTH);
             else if (input.Pressed(KeyBinds.lvm_down)) TryMove(MazeGenerator.SOUTH);

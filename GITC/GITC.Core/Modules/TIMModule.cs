@@ -83,8 +83,17 @@ namespace GITC.Core
             cell = new Point((int)Math.Ceiling(font.MeasureString("H").X), font.LineSpacing);
         }
 
+        // Keys that were already down when the console got the controls: their key repeat is not typing
+        // (running into a gate with D held would fill the line with d's). Each one counts again once it is let go.
+        private HashSet<Keys> heldKeys { get; set; } = new HashSet<Keys>();
+        private bool hadControls { get; set; }
+
         public override void Update(GameTime gameTime)
         {
+            // In the overworld there is no manager: the console always has the controls
+            if (manager != null && (!isFocused || manager.inputLocked))
+                hadControls = false;
+
             // Count down each challenge; one that runs out raises command_failed (Mission turns it into an OP penalty)
             totalSeconds = gameTime.TotalGameTime.TotalSeconds;
             float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -116,8 +125,14 @@ namespace GITC.Core
         // Typed characters arrive through InputManager.typedChars (only while this module is focused)
         public override void HandleInput(InputManager input)
         {
+            if (!hadControls)
+                heldKeys = new HashSet<Keys>(input.currKeyboard.GetPressedKeys());
+            hadControls = true;
+            heldKeys.RemoveWhere(k => input.currKeyboard.IsKeyUp(k));
             foreach (TextInputEventArgs typed in input.typedChars.ToArray())
-                OnTextInput(typed);
+                // Capital letters arrive without their key; the Keys members of A-Z are the letters themselves
+                if (!heldKeys.Contains(typed.Key) && !(char.IsAsciiLetter(typed.Character) && heldKeys.Contains((Keys)char.ToUpperInvariant(typed.Character))))
+                    OnTextInput(typed);
 
             // Command recall
             if (input.KeyPressed(Keys.Up))

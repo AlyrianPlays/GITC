@@ -45,6 +45,21 @@ namespace GITC.Core
             typedChars.Enqueue(e);
         }
 
+        // The mouse is read for the whole desktop: clicks made in another window, and the click that brings this window
+        // back, must not press anything in the game. Buttons count again once they were seen released here.
+        private bool clicksBlocked { get; set; }
+
+        private MouseState OwnClicksOnly(MouseState mouse)
+        {
+            if (!DevTools.IsWindowActive(currGame))
+                clicksBlocked = true;
+            else if (mouse.LeftButton == ButtonState.Released && mouse.RightButton == ButtonState.Released)
+                clicksBlocked = false;
+            if (!clicksBlocked)
+                return mouse;
+            return new MouseState(mouse.X, mouse.Y, mouse.ScrollWheelValue, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
+        }
+
         public void ClearTyped()
         {
             typedChars.Clear();
@@ -61,7 +76,7 @@ namespace GITC.Core
 
             //Get mouse positional and click information
             lastMouseState = currMouseState;
-            currMouseState = DevTools.GetMouse();
+            currMouseState = OwnClicksOnly(DevTools.GetMouse());
             mouseLogical = currGame.ScreenToLogical(currMouseState.Position);
             scrollDelta = currMouseState.ScrollWheelValue - lastMouseState.ScrollWheelValue;
 

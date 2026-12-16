@@ -46,6 +46,7 @@ namespace GITC.Core
         private GameStates pausedState { get; set; }
         private GameStates settingsReturnState { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
+        private bool wasWindowActive { get; set; }
         // Pass-throughs to InputManager, kept so existing callers keep working
         public MouseState currMouseState { get { return input.currMouseState; } }
         public MouseState lastMouseState { get { return input.lastMouseState; } }
@@ -250,6 +251,16 @@ namespace GITC.Core
                     currMission.timeRemaining = Math.Min(currMission.timeRemaining, 5f);
             }
             lastDebugKeys = debugKeys;
+
+            // Switching to another window pauses a running mission; it stays paused until the player resumes it
+            bool windowActive = DevTools.IsWindowActive(currGame);
+            bool focusLost = wasWindowActive && !windowActive;
+            wasWindowActive = windowActive;
+            if (focusLost && currentGameState == GameStates.play && currMission?.status == MissionStatus.running)
+            {
+                Pause();
+                return;
+            }
 
             // Esc opens the pause menu (the menus handle their own Esc). Not over a finished mission: Enter is the way on from there.
             bool missionOver = currentGameState == GameStates.play && currMission?.status != MissionStatus.running;
