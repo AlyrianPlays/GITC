@@ -5,7 +5,7 @@
   "missions": [
     {
       "id": "debug_tim", "companyId": "swiftail", "name": "TIM test", "description": "Console requests only",
-      "durationSeconds": 90, "startingOps": 50, "activeModules": [ "tim" ],
+      "durationSeconds": 90, "startingOps": 50, "activeModules": [ "tim" ], "introSceneId": "test_scene",
       "modules": [ { "module": "tim", "random": { "minIntervalSeconds": 4, "maxIntervalSeconds": 8, "firstAfterSeconds": 2, "seconds": 10, "commands": [ "ping relay", "sync clock", "flush cache" ] } } ]
     },
     {

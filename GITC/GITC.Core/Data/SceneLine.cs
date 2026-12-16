@@ -11,5 +11,11 @@
         public string portraitKey { get; set; }
         // Optional save flag to set when this line is shown (story/path progress)
         public string setFlag { get; set; }
+
+        public SceneLine()
+        {
+            speaker = "";
+            text = "";
+        }
     }
 }

@@ -27,6 +27,8 @@ namespace GITC.Core
         // OP penalty overrides by name (command_failed, vm_death, fav_death, fav_spotted, wrong_turn, maze_timeout, him_failed);
         // missing = default (see the penalty table in docs/DATA_FORMATS.md)
         public Dictionary<string, int> penalties { get; set; }
+        // Scene id played before the mission until it has been won once, empty for none
+        public string introSceneId { get; set; }
         // Scene id played after winning, empty for none
         public string winSceneId { get; set; }
 

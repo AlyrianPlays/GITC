@@ -1,0 +1,10 @@
+{
+  //TESTING: shows every scene feature (speaker, delay, portrait, flag). Played by debug_tim.
+  "id": "test_scene",
+  "title": "SCENE TEST",
+  "lines": [
+    { "text": "[placeholder] A line without a speaker, like a stage direction." },
+    { "speaker": "Dispatch", "text": "[placeholder] This is a longer line of dialogue, long enough that it has to wrap onto a second row so the word wrapping can be checked.", "delayMilliseconds": 400 },
+    { "speaker": "Kit", "text": "[placeholder] And this one has a portrait, and sets a flag.", "portraitKey": "logo_fox", "setFlag": "test_scene_seen" }
+  ]
+}

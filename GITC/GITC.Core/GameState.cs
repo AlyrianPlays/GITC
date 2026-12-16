@@ -37,6 +37,7 @@ namespace GITC.Core
         private List<string> openedMissions { get; set; }
         public MissionResultScreen resultScreen { get; set; }
         public Overworld overworld { get; set; }
+        public SceneRunner sceneRunner { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
         // Pass-throughs to InputManager, kept so existing callers keep working
         public MouseState currMouseState { get { return input.currMouseState; } }
@@ -63,6 +64,7 @@ namespace GITC.Core
             saveManager = new SaveManager();
             saveManager.Load();
             overworld = new Overworld(currGame);
+            sceneRunner = new SceneRunner(currGame);
             StartDebugMission();
             resultScreen = new MissionResultScreen(currGame);
             //Deprecated: console state moved into TIMModule (T-5.1)
@@ -93,8 +95,25 @@ namespace GITC.Core
                 currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.maze_required, ModuleTypes.pm, 60));
         }
 
-        // Replaces whatever is running with a fresh run of a mission
+        // Plays a scene in the colours of a company, then carries on with whatever comes next
+        public void PlayScene(string sceneId, string companyId, Action next)
+        {
+            currentTheme = CompanyTheme.FromCompany(companyId);
+            currentGameState = GameStates.scene;
+            sceneRunner.Play(sceneId, next);
+        }
+
+        // Starts a mission, after its intro scene if it has one and has not been won yet
         public void StartMission(MissionDef def)
+        {
+            if (!string.IsNullOrEmpty(def.introSceneId) && !saveManager.IsMissionCompleted(def.id))
+                PlayScene(def.introSceneId, def.companyId, () => BeginMission(def));
+            else
+                BeginMission(def);
+        }
+
+        // Replaces whatever is running with a fresh run of a mission
+        private void BeginMission(MissionDef def)
         {
             currMission = new Mission(currGame, def);
             missionReported = false;
@@ -171,6 +190,9 @@ namespace GITC.Core
                     overworld.Update(gameTime, input);
                     break;
                 case GameStates.interact:
+                    break;
+                case GameStates.scene:
+                    sceneRunner.Update(gameTime, input);
                     break;
                 case GameStates.pause:
                     // Modules are frozen while paused
@@ -298,9 +320,14 @@ namespace GITC.Core
                 System.Diagnostics.Debug.WriteLine("Mission " + currMission.def.id + " " + currMission.status + " with " + currMission.operatorPoints + " OP");
             }
 
-            // Result screen is up: Enter returns to the overworld stub
+            // Result screen is up: Enter goes on to the win scene, if any, and then the overworld
             if (currMission.status != MissionStatus.running && input.Pressed(KeyBinds.confirm))
-                ReturnToOverworld();
+            {
+                if (currMission.status == MissionStatus.won && !string.IsNullOrEmpty(currMission.def.winSceneId))
+                    PlayScene(currMission.def.winSceneId, currMission.def.companyId, ReturnToOverworld);
+                else
+                    ReturnToOverworld();
+            }
         }
 
         // Draws the modules (call with no SpriteBatch open)
@@ -310,6 +337,8 @@ namespace GITC.Core
                 moduleManager.Draw(spriteBatch);
             else if (currentGameState == GameStates.overworld)
                 overworld.Draw(spriteBatch);
+            else if (currentGameState == GameStates.scene)
+                sceneRunner.Draw(spriteBatch);
         }
 
         // Drawn last, over everything (call with no SpriteBatch open)

@@ -47,6 +47,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `events` | `[]` | Scripted beats, `MissionEvent` list (below) |
 | `seed` | 0 | Seed for the random events; 0 = different every time |
 | `penalties` | `{}` | OP penalty overrides by name (see the penalty table at the end) |
+| `introSceneId` | | Scene played before the mission, until it has been won once |
 | `winSceneId` | | Scene played after a win |
 
 `companies/debug.json` holds test missions (one per module, plus everything at once). The hidden console command `mission <id>` starts
@@ -120,7 +121,10 @@ A file: `name`, `text` (list of lines), `hidden`, `unlockFlag`, `setsFlag`, `dis
 - Commands: `listdir [path]` (`ls`, `dir`), `changedir [path]` (`cd`; `..`, `.`, `/` supported), `read <file>` (`cat`). Names are case-insensitive.
 
 ## `scenes/<id>.json` — `SceneDef`
-`id`, `title`, `nextSceneId`, `lines`: list of `{ speaker, text, delayMilliseconds, portraitKey, setFlag }`.
+`id`, `title`, `nextSceneId` (plays straight after this one), `lines`: list of `{ speaker, text, delayMilliseconds, portraitKey, setFlag }`.
+Started by a mission's `introSceneId`/`winSceneId`, which name the file without `.json`. Lines are typed out as a transcript: Enter finishes
+or advances a line, Esc skips the scene. `portraitKey` is a ContentRegistry texture key drawn at 256x256. `setFlag` is saved when the line
+appears, also when the player skips. A missing scene file is logged and skipped.
 
 ## Save file — `SaveData` (T-2.4)
 Written to `Content/Saves/save.json` by `SaveManager`. Not hand-edited; see `SaveData.cs`.
