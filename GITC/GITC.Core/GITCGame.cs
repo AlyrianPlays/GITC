@@ -145,6 +145,16 @@ namespace GITC.Core
                              (int)((screenPoint.Y - view.Y) * Globals.ScreenHeightLogical / view.Height));
         }
 
+        /// <summary>
+        /// The reverse of ScreenToLogical (used by scripted clicks, see DevTools).
+        /// </summary>
+        internal Point LogicalToScreen(Point logicalPoint)
+        {
+            Rectangle view = GetLetterboxRect();
+            return new Point((int)Math.Ceiling(view.X + logicalPoint.X * view.Width / Globals.ScreenWidthLogical),
+                             (int)Math.Ceiling(view.Y + logicalPoint.Y * view.Height / Globals.ScreenHeightLogical));
+        }
+
         // Arrow cursor, one char per art pixel: O outline, X fill, . transparent. The tip (0,0) is the hotspot.
         private static readonly string[] cursorArt =
         {
@@ -175,7 +185,7 @@ namespace GITC.Core
         /// </summary>
         private void DrawCursor()
         {
-            if (!IsActive)
+            if (!IsActive && !DevTools.isScripted)
                 return;
             Point mouse = currGameState.input.mouseLogical;
             if (mouse.X < 0 || mouse.Y < 0 || mouse.X >= (int)Globals.ScreenWidthLogical || mouse.Y >= (int)Globals.ScreenHeightLogical)
@@ -336,7 +346,7 @@ namespace GITC.Core
             _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
             _spriteBatch.Draw(renderTarget, _viewRect, Color.White);
             _spriteBatch.End();
-
+            DevTools.SaveShot(renderTarget);
 
             base.Draw(gameTime);
         }

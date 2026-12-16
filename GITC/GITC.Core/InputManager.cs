@@ -55,13 +55,13 @@ namespace GITC.Core
         {
             List<bool> newKeyStates = new List<bool>();
             lastKeyStates = currKeyStates;
-            KeyboardState ks = Keyboard.GetState();
+            KeyboardState ks = DevTools.GetKeyboard();
             lastKeyboard = currKeyboard;
             currKeyboard = ks;
 
             //Get mouse positional and click information
             lastMouseState = currMouseState;
-            currMouseState = Mouse.GetState();
+            currMouseState = DevTools.GetMouse();
             mouseLogical = currGame.ScreenToLogical(currMouseState.Position);
             scrollDelta = currMouseState.ScrollWheelValue - lastMouseState.ScrollWheelValue;
 

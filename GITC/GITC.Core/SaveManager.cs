@@ -19,6 +19,10 @@ namespace GITC.Core
         {
             current = new SaveData();
             savePath = Path.Combine(DataLoader.ContentRoot(), SAVEFOLDER, SAVEFILE);
+            //TESTING: GITC_SAVEPATH points test runs at another file, so they never touch the real save
+            string testPath = Environment.GetEnvironmentVariable("GITC_SAVEPATH");
+            if (!string.IsNullOrEmpty(testPath))
+                savePath = testPath;
         }
 
         // Reads the save file; a missing or unreadable file starts a fresh save (a bad file is kept as save.json.bad)

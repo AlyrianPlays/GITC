@@ -105,6 +105,7 @@ namespace GITC.Core
             currGameTime = gameTime.TotalGameTime.TotalMilliseconds;
 
             // Set key states
+            DevTools.Update(currGame, gameTime, input);
             input.Update();
 
             //TESTING, REMOVE AFTER: confirm Pressed fires once per key press
@@ -113,7 +114,7 @@ namespace GITC.Core
                     System.Diagnostics.Debug.WriteLine("Pressed " + kb);
 
             //TESTING, REMOVE AFTER: F8 = command challenge 'unlock barrier' (8 s), F9 = -10 OP, F10 = +10 OP, F11 = jump to 5 seconds left
-            KeyboardState debugKeys = Keyboard.GetState();
+            KeyboardState debugKeys = input.currKeyboard;
             if (currMission != null && currentGameState == GameStates.play)
             {
                 if (debugKeys.IsKeyDown(Keys.F9) && !lastDebugKeys.IsKeyDown(Keys.F9))
@@ -160,7 +161,7 @@ namespace GITC.Core
                     break;
                 case GameStates.pause:
                     // Modules are frozen while paused
-                    if (Keyboard.GetState().IsKeyDown(Keys.Q))
+                    if (input.KeyPressed(Keys.Q))
                         currGame.Exit();
                     break;
                 default:
