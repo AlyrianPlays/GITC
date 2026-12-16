@@ -110,7 +110,10 @@ Used when a mission's `fav` `ModuleConfig` names it in `favLevelFile`; otherwise
 - `FavBarrierDef`: `id`, `x`, `y` (top row), `height` (1), `command`, `seconds` (10). Solid until the TIM answers: touching it raises `command_required` (tag = `command`, amount = `seconds`); `command_satisfied` opens it for the rest of the segment, `command_failed` leaves it shut and it can be asked again after 1.5 s.
 
 ## `commands.json` — `List<CommandDef>`
-`name`, `aliases`, `description`, `hidden`, `scope` (`anywhere`/`mission`/`overworld`), `cooldownSeconds` (0 = none), `requires` (save flags).
+`name`, `aliases`, `description`, `hidden`, `scope` (`anywhere`/`mission`/`overworld`), `cooldownSeconds` (0 = none), `requires` (save flags or secrets), `isDebug`.
+- A command whose `requires` are not all met answers "Command not found", so the player can't tell it exists.
+- A `hidden` command is left out of `help` until its first use, which prints `NEW COMMAND LOGGED` and records the secret `command_<name>`. Other commands, files and scenes can require that secret.
+
 Behaviour is attached in code by name (T-5.3).
 
 ## `filesystem.json` — `VirtualDir` (the TIM's virtual filesystem)
@@ -125,6 +128,11 @@ A file: `name`, `text` (list of lines), `hidden`, `unlockFlag`, `setsFlag`, `dis
 Started by a mission's `introSceneId`/`winSceneId`, which name the file without `.json`. Lines are typed out as a transcript: Enter finishes
 or advances a line, Esc skips the scene. `portraitKey` is a ContentRegistry texture key drawn at 256x256. `setFlag` is saved when the line
 appears, also when the player skips. A missing scene file is logged and skipped.
+
+## Flags, secrets and story paths
+`setFlag`/`setsFlag` set a save flag and `discoversSecret` records a secret; `requires` and `unlockFlag` accept either.
+Flags named `path_genesis`, `path_lamentation` and `path_revelation` are special: they complete that story path.
+`path_revelation` is refused until the other two are completed.
 
 ## Save file — `SaveData` (T-2.4)
 Written to `Content/Saves/save.json` by `SaveManager`. Not hand-edited; see `SaveData.cs`.

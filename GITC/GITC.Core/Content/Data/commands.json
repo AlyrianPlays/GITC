@@ -19,8 +19,10 @@
   { "name": "missions",  "scope": "overworld", "description": "List a company's contracts" },
   { "name": "start",     "scope": "overworld", "description": "Take a contract: start <number>" },
   { "name": "status",    "scope": "overworld", "description": "Show your record" },
-  // Hidden command, declared but not implemented yet (shows the friendly message)
-  { "name": "whispers",  "hidden": true, "description": "..." },
+  // Hidden commands: unknown to the console until everything in `requires` (save flags or secrets) has been found, then logged and
+  // listed in help after the first use. Examples with placeholder text: archive/note.txt opens whispers, whispers opens whoami.
+  { "name": "whispers",  "hidden": true, "requires": [ "archive_note" ],     "description": "..." },
+  { "name": "whoami",    "hidden": true, "requires": [ "command_whispers" ], "description": "Show your operator file" },
   //TESTING: start any mission from its id
-  { "name": "mission",   "hidden": true, "description": "Start a mission by id" }
+  { "name": "mission",   "hidden": true, "isDebug": true, "description": "Start a mission by id" }
 ]

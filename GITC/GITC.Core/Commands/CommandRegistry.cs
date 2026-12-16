@@ -35,6 +35,12 @@ namespace GITC.Core
                                || d.aliases.Exists(a => a.Equals(name, StringComparison.OrdinalIgnoreCase)));
         }
 
+        // Shown in help: not hidden, or hidden but already discovered
+        public bool IsListed(CommandDef def, SaveManager saveManager)
+        {
+            return !def.hidden || saveManager.current.discoveredSecrets.Contains(def.secretName);
+        }
+
         // Right scope and every required flag/secret present
         public bool IsAvailable(CommandDef def, string scope, SaveManager saveManager)
         {
@@ -74,7 +80,15 @@ namespace GITC.Core
                 if (def != null && def.cooldownSeconds > 0f && lastUsed.TryGetValue(name, out double last) && now - last < def.cooldownSeconds)
                     return new[] { name + " is recharging (" + (int)Math.Ceiling(def.cooldownSeconds - (now - last)) + "s)." };
                 lastUsed[name] = now;
-                return handler(context);
+                string[] output = handler(context);
+                // First use of a hidden command: remember it and tell the player it is theirs now
+                if (def != null && def.hidden && !def.isDebug && context.saveManager.AddSecret(def.secretName))
+                {
+                    //TODO: localize
+                    List<string> logged = new List<string>(output) { "NEW COMMAND LOGGED: " + def.name };
+                    return logged.ToArray();
+                }
+                return output;
             }
             if (def != null)
                 return new[] { "'" + def.name + "' is not available yet." };

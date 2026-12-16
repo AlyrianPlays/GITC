@@ -14,6 +14,19 @@ namespace GITC.Core
             registry.handlers[Commands.listdir.ToString()] = ListDir;
             registry.handlers[Commands.changedir.ToString()] = ChangeDir;
             registry.handlers[Commands.read.ToString()] = Read;
+            registry.handlers[Commands.whispers.ToString()] = Whispers;
+            registry.handlers[Commands.whoami.ToString()] = WhoAmI;
+        }
+
+        // Hidden example commands (T-11.5). The text is a placeholder until the story content is written.
+        private static string[] Whispers(CommandContext context)
+        {
+            return new[] { "[placeholder] Something answers, too quietly to make out." };
+        }
+
+        private static string[] WhoAmI(CommandContext context)
+        {
+            return new[] { "[placeholder] OPERATOR FILE", "[placeholder] Name: withheld. Employer: Whiteout." };
         }
 
         // echo <text>: prints the text back
@@ -22,13 +35,13 @@ namespace GITC.Core
             return new[] { context.rawArgs };
         }
 
-        // help: the commands usable here (right scope, requirements met), without the hidden ones
+        // help: the commands usable here (right scope, requirements met), without hidden ones that are still undiscovered
         private static string[] Help(CommandContext context)
         {
             List<string> lines = new List<string>();
             foreach (CommandDef def in context.registry.defs)
             {
-                if (def.hidden || !context.registry.IsAvailable(def, context.scope, context.saveManager))
+                if (!context.registry.IsListed(def, context.saveManager) || !context.registry.IsAvailable(def, context.scope, context.saveManager))
                     continue;
                 lines.Add(def.name.PadRight(12) + def.description);
             }
