@@ -11,6 +11,8 @@ namespace GITC.Core
     {
         public const string SAVEFOLDER = "Saves";
         public const string SAVEFILE = "save.json";
+        // New Game keeps one copy of the save it replaces under this name
+        public const string PREVIOUSSUFFIX = ".prev";
 
         public SaveData current { get; set; }
         public string savePath { get; set; }
@@ -67,6 +69,21 @@ namespace GITC.Core
             {
                 System.Diagnostics.Debug.WriteLine("SaveManager: could not write " + savePath + ": " + e.Message);
             }
+        }
+
+        // Anything a new game would erase
+        public bool hasProgress
+        {
+            get { return current.completedMissions.Count + current.flags.Count + current.discoveredSecrets.Count + current.pathFlags.Count > 0; }
+        }
+
+        // Starts over: progress is cleared, settings and language stay, and the old file is kept as save.json.prev
+        public void NewGame()
+        {
+            if (File.Exists(savePath) && hasProgress)
+                try { File.Copy(savePath, savePath + PREVIOUSSUFFIX, true); } catch (Exception e) { System.Diagnostics.Debug.WriteLine("SaveManager: could not keep the old save: " + e.Message); }
+            current = new SaveData() { bSettings = current.bSettings, iSettings = current.iSettings, language = current.language };
+            Save();
         }
 
         // Upgrade older save versions here as the shape changes

@@ -38,6 +38,12 @@ namespace GITC.Core
         public MissionResultScreen resultScreen { get; set; }
         public Overworld overworld { get; set; }
         public SceneRunner sceneRunner { get; set; }
+        public MainMenu mainMenu { get; set; }
+        public PauseMenu pauseMenu { get; set; }
+        public SettingsScreen settingsScreen { get; set; }
+        // What the pause menu is covering, and what the settings screen goes back to
+        private GameStates pausedState { get; set; }
+        private GameStates settingsReturnState { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
         // Pass-throughs to InputManager, kept so existing callers keep working
         public MouseState currMouseState { get { return input.currMouseState; } }
@@ -63,10 +69,13 @@ namespace GITC.Core
             currentTheme = CompanyTheme.neutral;
             saveManager = new SaveManager();
             saveManager.Load();
+            saveManager.ApplySettings(currGame.currUserInfo);
             overworld = new Overworld(currGame);
             sceneRunner = new SceneRunner(currGame);
-            StartDebugMission();
             resultScreen = new MissionResultScreen(currGame);
+            mainMenu = new MainMenu(currGame);
+            pauseMenu = new PauseMenu(currGame);
+            settingsScreen = new SettingsScreen(currGame);
             //Deprecated: console state moved into TIMModule (T-5.1)
         //    consoleToken = "USER:> ";
         //    consoleHistory = new String[CONSOLEHISTORY_SIZE];
@@ -75,11 +84,81 @@ namespace GITC.Core
         //    currGame.Window.TextInput += OnTextInput;
             //testing
             mainChar = new Sprite();
-            currentGameState = GameStates.play;
+            //Deprecated: the game started straight in the debug mission before the main menu existed (T-11.6)
+            //currentGameState = GameStates.play;
+            currentGameState = GameStates.mainmenu;
+            mainMenu.selectedIndex = saveManager.hasProgress ? 0 : 1;
             currGameTime = 0;
             lastGameTime = 0;
+            if (WantsDebugMission())
+                StartDebugMission();
         }
-        //TESTING, REMOVE AFTER: stands in for the overworld starting a mission (T-11.1)
+
+        //TESTING, REMOVE AFTER: any of the mission test switches skips the menu and starts the debug mission
+        private static bool WantsDebugMission()
+        {
+            foreach (string name in new[] { "GITC_DEBUGMISSION", "GITC_DEBUGSECONDS", "GITC_DEBUGCHALLENGE", "GITC_DEBUGMAZE", "GITC_DEVFAV", "GITC_DEVLIDAR", "GITC_DEVVITALS", "GITC_DEVSCROLL" })
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name)))
+                    return true;
+            return false;
+        }
+
+        public void EnterMainMenu()
+        {
+            if (saveManager.isDirty)
+                saveManager.Save();
+            currMission = null;
+            currentTheme = CompanyTheme.neutral;
+            currentGameState = GameStates.mainmenu;
+            mainMenu.Open();
+        }
+
+        public void EnterOverworld()
+        {
+            overworld.ApplyTheme();
+            currentGameState = GameStates.overworld;
+        }
+
+        public void NewGame()
+        {
+            saveManager.NewGame();
+            overworld = new Overworld(currGame);
+            EnterOverworld();
+        }
+
+        // From a running mission or the overworld
+        public void Pause()
+        {
+            pausedState = currentGameState;
+            currentGameState = GameStates.pause;
+            pauseMenu.Open();
+        }
+
+        public void Resume()
+        {
+            currentGameState = pausedState;
+        }
+
+        // Leaves the mission without a result: nothing is recorded, nothing is lost
+        public void AbandonMission()
+        {
+            currMission = null;
+            EnterOverworld();
+        }
+
+        public void OpenSettings()
+        {
+            settingsReturnState = currentGameState;
+            currentGameState = GameStates.settings;
+            settingsScreen.Open();
+        }
+
+        public void CloseSettings()
+        {
+            currentGameState = settingsReturnState;
+        }
+
+        //TESTING, REMOVE AFTER: a bare mission with every module on (the missions in companies/debug.json are more useful)
         private void StartDebugMission()
         {
             MissionDef debugDef = new MissionDef() { id = "debug_mission", companyId = "swiftail", name = "Debug mission", durationSeconds = 60, startingOps = 30 };
@@ -126,8 +205,7 @@ namespace GITC.Core
         {
             overworld.MissionEnded(currMission, openedMissions);
             currMission = null;
-            overworld.ApplyTheme();
-            currentGameState = GameStates.overworld;
+            EnterOverworld();
         }
 
         public void Update(GameTime gameTime)
@@ -162,19 +240,19 @@ namespace GITC.Core
             }
             lastDebugKeys = debugKeys;
 
-            // Esc toggles the pause stub (T-11.6 turns it into a real menu)
-            if (input.Pressed(KeyBinds.settings))
+            // Esc opens the pause menu (the menus handle their own Esc). Not over a finished mission: Enter is the way on from there.
+            bool missionOver = currentGameState == GameStates.play && currMission?.status != MissionStatus.running;
+            if (input.Pressed(KeyBinds.settings) && !missionOver && (currentGameState == GameStates.play || currentGameState == GameStates.overworld))
             {
-                if (currentGameState == GameStates.play)
-                    currentGameState = GameStates.pause;
-                else if (currentGameState == GameStates.pause)
-                    currentGameState = GameStates.play;
+                Pause();
+                return;
             }
 
             // Update game state logic here
             switch (currentGameState)
             {
                 case GameStates.settings:
+                    settingsScreen.Update(gameTime, input);
                     break;
                 case GameStates.inventory:
                     break;
@@ -182,6 +260,7 @@ namespace GITC.Core
                     PlayHandler(gameTime);
                     break;
                 case GameStates.mainmenu:
+                    mainMenu.Update(gameTime, input);
                     break;
                 case GameStates.overworld:
                     //Deprecated: Enter restarted the debug mission until the real overworld existed (T-11.1); `mission` does that now
@@ -196,8 +275,10 @@ namespace GITC.Core
                     break;
                 case GameStates.pause:
                     // Modules are frozen while paused
-                    if (input.KeyPressed(Keys.Q))
-                        currGame.Exit();
+                    //Deprecated: Q quit from the pause stub, the pause menu has a Quit row now (T-11.6)
+                    //if (input.KeyPressed(Keys.Q))
+                    //    currGame.Exit();
+                    pauseMenu.Update(gameTime, input);
                     break;
                 default:
                     break;
@@ -337,11 +418,15 @@ namespace GITC.Core
         // Draws the modules (call with no SpriteBatch open)
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (currMission != null && (currentGameState == GameStates.play || currentGameState == GameStates.pause))
+            // Menus leave what they are covering on screen: look through settings to what opened them, and through pause to what it froze
+            GameStates shown = currentGameState == GameStates.settings ? settingsReturnState : currentGameState;
+            if (shown == GameStates.pause)
+                shown = pausedState;
+            if (shown == GameStates.play && currMission != null)
                 moduleManager.Draw(spriteBatch);
-            else if (currentGameState == GameStates.overworld)
+            else if (shown == GameStates.overworld)
                 overworld.Draw(spriteBatch);
-            else if (currentGameState == GameStates.scene)
+            else if (shown == GameStates.scene)
                 sceneRunner.Draw(spriteBatch);
         }
 
@@ -352,16 +437,13 @@ namespace GITC.Core
                 resultScreen.Draw(spriteBatch, currMission);
 
 
-            if (currentGameState != GameStates.pause)
-                return;
-            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
-            string line1 = "PAUSED";
-            string line2 = "Esc: resume    Q: quit";
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
-            spriteBatch.Draw(currGame._content.pixel, new Microsoft.Xna.Framework.Rectangle(0, 0, 1920, 1080), Microsoft.Xna.Framework.Color.Black * 0.6f);
-            spriteBatch.DrawString(font, line1, new Vector2(960 - font.MeasureString(line1).X / 2, 500), Microsoft.Xna.Framework.Color.White);
-            spriteBatch.DrawString(font, line2, new Vector2(960 - font.MeasureString(line2).X / 2, 500 + font.MeasureString(line1).Y * 2), Microsoft.Xna.Framework.Color.White);
-            spriteBatch.End();
+            //Deprecated: the pause stub's two lines of text, replaced by PauseMenu (T-11.6)
+            if (currentGameState == GameStates.mainmenu)
+                mainMenu.Draw(spriteBatch);
+            else if (currentGameState == GameStates.pause)
+                pauseMenu.Draw(spriteBatch);
+            else if (currentGameState == GameStates.settings)
+                settingsScreen.Draw(spriteBatch);
         }
 
         //Deprecated: replaced by InputManager.Update (T-1.5)

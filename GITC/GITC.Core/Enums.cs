@@ -43,13 +43,19 @@ namespace GITC.Core
     public enum BSettings
     {
         fullscreen,
-        v_sync
+        v_sync,
+        // Show the operating system's pointer instead of the in-game one
+        system_cursor
     }
 
     public enum ISettings
     {
         resolution_x,
-        resolution_y
+        resolution_y,
+        // 0-100
+        volume_master,
+        volume_music,
+        volume_sfx
     }
 
     public enum UserStats

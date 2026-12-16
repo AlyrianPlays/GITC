@@ -26,7 +26,7 @@ namespace GITC.Core
         private SpriteFont _gameFont { get; set; }
         private RenderTarget2D _renderTarget { get; set; }
         private Rectangle _viewRect { get; set; }
-        private const bool SHOWHUDDEBUG = true; //TESTING, REMOVE AFTER
+        private readonly bool SHOWHUDDEBUG = Environment.GetEnvironmentVariable("GITC_HUDDEBUG") == "1"; //TESTING, REMOVE AFTER
         //Deprecated: replaced by ContentRegistry (T-1.6)
         //private Dictionary<string, Texture2D> _backgroundGameTextures {  get; set; }
         // Registry keys of the HUD layers, drawn in this order
@@ -93,6 +93,8 @@ namespace GITC.Core
                 1.0f);
             currUserInfo = new UserInfo();
             currGameState = new GameState(this);
+            ApplyGraphicsSettings();
+            ApplyCursorSetting();
 
             //TESTING, REMOVE AFTER
             DevChecks.Run(this);
@@ -116,9 +118,31 @@ namespace GITC.Core
             //    { "screen_overlay", Content.Load<Texture2D>("HUD_ScreenOverlay") }
             //};
             //TESTING: set env var GITC_WINDOWED=1 to run windowed (screenshots, letterbox checks); settings screen replaces this in T-11.6
-            graphicsDeviceManager.IsFullScreen = Environment.GetEnvironmentVariable("GITC_WINDOWED") != "1";
-            graphicsDeviceManager.ApplyChanges();
+            //Deprecated: ApplyGraphicsSettings does this from the saved settings (T-11.6)
+            //graphicsDeviceManager.IsFullScreen = Environment.GetEnvironmentVariable("GITC_WINDOWED") != "1";
+            //graphicsDeviceManager.ApplyChanges();
             base.LoadContent();
+        }
+
+        /// <summary>
+        /// Applies the fullscreen, resolution and vertical sync settings. Called at startup and by the settings screen.
+        /// </summary>
+        internal void ApplyGraphicsSettings()
+        {
+            graphicsDeviceManager.PreferredBackBufferWidth = currUserInfo.iSettings[(int)ISettings.resolution_x];
+            graphicsDeviceManager.PreferredBackBufferHeight = currUserInfo.iSettings[(int)ISettings.resolution_y];
+            graphicsDeviceManager.SynchronizeWithVerticalRetrace = currUserInfo.bSettings[(int)BSettings.v_sync];
+            //TESTING: set env var GITC_WINDOWED=1 to run windowed whatever the setting says (screenshots, letterbox checks)
+            graphicsDeviceManager.IsFullScreen = currUserInfo.bSettings[(int)BSettings.fullscreen] && Environment.GetEnvironmentVariable("GITC_WINDOWED") != "1";
+            graphicsDeviceManager.ApplyChanges();
+        }
+
+        /// <summary>
+        /// Switches between the operating system's pointer and the in-game one (DrawCursor).
+        /// </summary>
+        internal void ApplyCursorSetting()
+        {
+            IsMouseVisible = currUserInfo.bSettings[(int)BSettings.system_cursor];
         }
 
         /// <summary>
@@ -185,7 +209,7 @@ namespace GITC.Core
         /// </summary>
         private void DrawCursor()
         {
-            if (!IsActive && !DevTools.isScripted)
+            if ((!IsActive && !DevTools.isScripted) || IsMouseVisible)
                 return;
             Point mouse = currGameState.input.mouseLogical;
             if (mouse.X < 0 || mouse.Y < 0 || mouse.X >= (int)Globals.ScreenWidthLogical || mouse.Y >= (int)Globals.ScreenHeightLogical)

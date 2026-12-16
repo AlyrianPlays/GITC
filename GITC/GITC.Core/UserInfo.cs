@@ -50,10 +50,16 @@ namespace GITC.Core
             position = new Vector2(960, 540);
 
             bSettings[(int)BSettings.fullscreen] = true;
-            bSettings[(int)BSettings.v_sync] = false;
+            // On by default: MonoGame starts with it on, and this setting now really controls it
+            bSettings[(int)BSettings.v_sync] = true;
+            bSettings[(int)BSettings.system_cursor] = false;
 
-            iSettings[(int)ISettings.resolution_x] = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
-            iSettings[(int)ISettings.resolution_y] = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+            // The same size the window is created with
+            iSettings[(int)ISettings.resolution_x] = Camera.AutoResolution().Item1;
+            iSettings[(int)ISettings.resolution_y] = Camera.AutoResolution().Item2;
+            iSettings[(int)ISettings.volume_master] = 80;
+            iSettings[(int)ISettings.volume_music] = 70;
+            iSettings[(int)ISettings.volume_sfx] = 100;
 
             
             keyBinds[(int)KeyBinds.fav_left] = (int)Keys.A;
