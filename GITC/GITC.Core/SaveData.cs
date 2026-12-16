@@ -13,7 +13,7 @@ namespace GITC.Core
         public List<string> unlockedMissions { get; set; }
         // Best Operator Points remaining per mission id
         public Dictionary<string, int> bestScores { get; set; }
-        // Story path flags by name ("genesis", "lamentation", "revelation"); rules are applied in T-11.4
+        // Completed story paths by StoryPaths name; SaveManager.CompletePath applies the rules
         public Dictionary<string, bool> pathFlags { get; set; }
         // Story/meta flags set by scenes and commands
         public List<string> flags { get; set; }

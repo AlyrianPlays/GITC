@@ -61,7 +61,24 @@ namespace GITC.Core
                 mission.Update(new Microsoft.Xna.Framework.GameTime(TimeSpan.FromSeconds(s), TimeSpan.FromSeconds(1)), game.currGameState.input);
         }
 
+        // The checks set flags and win missions, so they get a throwaway save instead of the player's
         public static void Run(GITCGame currGame)
+        {
+            SaveManager playerSaves = currGame.currGameState.saveManager;
+            string checkPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitc_devchecks_live.json");
+            currGame.currGameState.saveManager = new SaveManager() { savePath = checkPath };
+            try
+            {
+                RunAll(currGame);
+            }
+            finally
+            {
+                currGame.currGameState.saveManager = playerSaves;
+                System.IO.File.Delete(checkPath);
+            }
+        }
+
+        private static void RunAll(GITCGame currGame)
         {
             if (Environment.GetEnvironmentVariable("GITC_DEVCHECKS") == "1")
                 System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.ConsoleTraceListener());
@@ -662,6 +679,36 @@ namespace GITC.Core
             reloaded.Load();
             System.Diagnostics.Debug.WriteLine("DevChecks unlock chain: " + chainReport + " won+reloaded:" + ChainState(reloaded) + " (expect OLL lost:OLL won+reloaded:COL), newly opened " + openedFirst + " then " + openedAgain + ", best=" + reloaded.BestScore(chainMissions[0].id) + " (expect 1 then 0, 40)");
             System.IO.File.Delete(chainPath);
+
+            // T-11.4: Revelation needs the other two paths, path_* flags go through the same rule, and it all survives a save and load
+            SaveManager paths = new SaveManager() { savePath = chainPath };
+            string pathReport = "open=" + paths.IsPathOpen(StoryPaths.revelation) + " early complete=" + paths.CompletePath(StoryPaths.revelation);
+            paths.SetFlag("path_genesis");
+            pathReport += " after one=" + paths.IsPathOpen(StoryPaths.revelation);
+            paths.CompletePath(StoryPaths.lamentation);
+            pathReport += " after both=" + paths.IsPathOpen(StoryPaths.revelation);
+            paths.SetFlag("path_revelation");
+            paths.Save();
+            SaveManager pathsLoaded = new SaveManager() { savePath = chainPath };
+            pathsLoaded.Load();
+            System.Diagnostics.Debug.WriteLine("DevChecks story paths: " + pathReport + ", saved=" + pathsLoaded.HasFlag("path_revelation") + ", plain flags=" + pathsLoaded.current.flags.Count + " (expect False False False True, True, 0)");
+            System.IO.File.Delete(chainPath);
+
+            // T-11.5: hidden commands don't exist until found, log their discovery once, and then show in help
+            Mission hidden = new Mission(game, new MissionDef() { id = "debug_hidden", durationSeconds = 60 });
+            TIMModule hiddenTim = (TIMModule)hidden.moduleManager.Get(ModuleTypes.tim);
+            game.currGameState.saveManager.current.discoveredSecrets.Clear();
+            game.currGameState.saveManager.current.flags.Clear();
+            string Ask(string line) { hiddenTim.ClearHistory(); hiddenTim.SubmitLine(line); return string.Join(" / ", hiddenTim.history.GetRange(0, hiddenTim.history.Count - 1)); }
+            string whisperBefore = Ask("whispers");
+            string whoBefore = Ask("whoami");
+            game.currGameState.saveManager.AddSecret("archive_note");
+            bool listedBefore = Ask("help").Contains("whispers");
+            string whisperFirst = Ask("whispers");
+            string whisperSecond = Ask("whispers");
+            string whoAfter = Ask("whoami");
+            System.Diagnostics.Debug.WriteLine("DevChecks hidden commands: before='" + whisperBefore + "', '" + whoBefore + "'; in help before use=" + listedBefore + "; first='" + whisperFirst + "'; again='" + whisperSecond + "'; whoami='" + whoAfter + "'; in help after="
+                + Ask("help").Contains("whispers") + ", debug commands stay out=" + !Ask("help").Contains("mission "));
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });

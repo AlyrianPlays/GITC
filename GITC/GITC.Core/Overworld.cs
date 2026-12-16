@@ -176,12 +176,22 @@ namespace GITC.Core
                     points += saveManager.BestScore(m.id);
                 }
             //TODO: localize
-            return new List<string>()
+            List<string> lines = new List<string>()
             {
                 "Contracts completed: " + done + " of " + total,
                 "Operator Points banked: " + points,
                 "Secrets found: " + saveManager.current.discoveredSecrets.Count
             };
+            // Story paths stay unmentioned until one is completed; the last one shows as open once it can be walked
+            foreach (StoryPaths path in Enum.GetValues(typeof(StoryPaths)))
+            {
+                string name = path.ToString().Substring(0, 1).ToUpper() + path.ToString().Substring(1);
+                if (saveManager.IsPathCompleted(path))
+                    lines.Add("Path of " + name + ": completed");
+                else if (path == StoryPaths.revelation && saveManager.IsPathOpen(path))
+                    lines.Add("Path of " + name + ": open");
+            }
+            return lines;
         }
     }
 }

@@ -203,6 +203,10 @@ namespace GITC.Core
                     break;
             }
 
+            // Flags and secrets found in the overworld are written straight away (a mission saves when it ends)
+            if (saveManager.isDirty && currentGameState == GameStates.overworld)
+                saveManager.Save();
+
             // TIMModule drains the typed queue while it is focused; whatever is left is dropped here
             input.ClearTyped();
         }

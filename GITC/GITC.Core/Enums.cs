@@ -130,7 +130,8 @@ namespace GITC.Core
         whispers,
         help,
         clear,
-        read
+        read,
+        whoami
     }
 
     // Matches the "id" values in Content/Data/companies.json
@@ -196,6 +197,14 @@ namespace GITC.Core
         input,
         success,
         failed
+    }
+
+    // The three ways through the story; revelation only opens once the other two are completed (SaveManager.IsPathOpen)
+    public enum StoryPaths
+    {
+        genesis,
+        lamentation,
+        revelation
     }
 
     public enum MissionStatus

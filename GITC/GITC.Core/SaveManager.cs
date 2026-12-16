@@ -14,6 +14,11 @@ namespace GITC.Core
 
         public SaveData current { get; set; }
         public string savePath { get; set; }
+        // Progress changed since the last Save (flags, secrets, paths); GameState writes it at the next quiet moment
+        public bool isDirty { get; set; }
+
+        // A flag named path_<StoryPaths name> is that path's completion, so scenes, files and commands can set and require it
+        public const string PATHFLAGPREFIX = "path_";
 
         public SaveManager()
         {
@@ -50,6 +55,7 @@ namespace GITC.Core
         // Writes to a temp file first so a crash mid-write cannot corrupt the existing save
         public void Save()
         {
+            isDirty = false;
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(savePath));
@@ -97,21 +103,65 @@ namespace GITC.Core
                 current.unlockedMissions.Add(missionId);
         }
 
+        private static bool IsPathFlag(string flag, out StoryPaths path)
+        {
+            path = StoryPaths.genesis;
+            return flag.StartsWith(PATHFLAGPREFIX) && Enum.TryParse(flag.Substring(PATHFLAGPREFIX.Length), out path);
+        }
+
         public bool HasFlag(string flag)
         {
-            return current.flags.Contains(flag);
+            return IsPathFlag(flag, out StoryPaths path) ? IsPathCompleted(path) : current.flags.Contains(flag);
         }
 
         public void SetFlag(string flag)
         {
-            if (!current.flags.Contains(flag))
-                current.flags.Add(flag);
+            if (IsPathFlag(flag, out StoryPaths path))
+            {
+                CompletePath(path);
+                return;
+            }
+            if (current.flags.Contains(flag))
+                return;
+            current.flags.Add(flag);
+            isDirty = true;
         }
 
-        public void AddSecret(string secret)
+        // Returns true the first time a secret is found
+        public bool AddSecret(string secret)
         {
-            if (!current.discoveredSecrets.Contains(secret))
-                current.discoveredSecrets.Add(secret);
+            if (current.discoveredSecrets.Contains(secret))
+                return false;
+            current.discoveredSecrets.Add(secret);
+            isDirty = true;
+            return true;
+        }
+
+        public bool IsPathCompleted(StoryPaths path)
+        {
+            return current.pathFlags.TryGetValue(path.ToString(), out bool completed) && completed;
+        }
+
+        // Genesis and Lamentation can be walked from the start; Revelation needs both of them completed
+        public bool IsPathOpen(StoryPaths path)
+        {
+            return path != StoryPaths.revelation || (IsPathCompleted(StoryPaths.genesis) && IsPathCompleted(StoryPaths.lamentation));
+        }
+
+        // Returns false (and changes nothing) for a path that is not open yet
+        public bool CompletePath(StoryPaths path)
+        {
+            if (!IsPathOpen(path))
+            {
+                System.Diagnostics.Debug.WriteLine("SaveManager: path " + path + " can't be completed before the other two");
+                return false;
+            }
+            if (!IsPathCompleted(path))
+            {
+                current.pathFlags[path.ToString()] = true;
+                isDirty = true;
+            }
+            return true;
         }
 
         // Autosave hook for the end of a mission. Returns the mission ids this win opened for the first time.
