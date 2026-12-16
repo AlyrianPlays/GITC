@@ -49,6 +49,15 @@ namespace GITC.Core
 
         public static bool isScripted { get { return steps.Count > 0; } }
 
+        public static bool wantsChecks { get { return Environment.GetEnvironmentVariable("GITC_DEVCHECKS") == "1"; } }
+
+        // GITC_DEVCHECKS=1 runs the self-checks and prints the debug output in the terminal; GITC_LOG=1 only prints it
+        public static void StartLog()
+        {
+            if (wantsChecks || Environment.GetEnvironmentVariable("GITC_LOG") == "1")
+                System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.ConsoleTraceListener());
+        }
+
         // Scripted runs go on in the background, whatever the person at the computer is doing
         public static bool IsWindowActive(GITCGame currGame)
         {

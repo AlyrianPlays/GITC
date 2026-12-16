@@ -546,4 +546,7 @@ haz clic, usa las flechas, o del 1 al 4.</value>
 El reloj y tus Puntos de Operador. Aguanta hasta que el reloj llegue a cero.
 Los errores cuestan puntos. Sin puntos, pierdes el contrato.</value>
   </data>
+  <data name="Menu_ContentProblems" xml:space="preserve">
+    <value>PROBLEMAS DE CONTENIDO: {0} (lista completa: {1})</value>
+  </data>
 </root>

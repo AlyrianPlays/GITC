@@ -75,6 +75,7 @@ namespace GITC.Core
         /// </summary>
         protected override void Initialize()
         {
+            DevTools.StartLog();
             base.Initialize();
 
             // Load supported languages and set the default language.
@@ -94,13 +95,17 @@ namespace GITC.Core
                 1.0f);
             currUserInfo = new UserInfo();
             audio = new AudioManager(this);
+            ContentCheck.Run(this);
             currGameState = new GameState(this);
             ApplyGraphicsSettings();
             ApplyCursorSetting();
 
-            //TESTING, REMOVE AFTER
-            DevChecks.Run(this);
-            postProcess.ClearBursts();
+            //TESTING, REMOVE AFTER: only when asked for, they take a few seconds and expect the content to be in order
+            if (DevTools.wantsChecks)
+            {
+                DevChecks.Run(this);
+                postProcess.ClearBursts();
+            }
         }
 
         /// <summary>

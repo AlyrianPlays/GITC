@@ -546,4 +546,7 @@ cliquez, utilisez les flèches, ou 1 à 4.</value>
 Le chrono et vos Points d'Opérateur. Tenez jusqu'à ce que le chrono arrive à zéro.
 Les erreurs coûtent des points. Sans points, le contrat est perdu.</value>
   </data>
+  <data name="Menu_ContentProblems" xml:space="preserve">
+    <value>PROBLÈMES DE CONTENU : {0} (liste complète : {1})</value>
+  </data>
 </root>

@@ -82,8 +82,9 @@ namespace GITC.Core
 
         private static void RunAll(GITCGame currGame)
         {
-            if (Environment.GetEnvironmentVariable("GITC_DEVCHECKS") == "1")
-                System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.ConsoleTraceListener());
+            //Deprecated: DevTools.StartLog does this before anything is loaded (T-17.2)
+            //if (Environment.GetEnvironmentVariable("GITC_DEVCHECKS") == "1")
+            //    System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.ConsoleTraceListener());
 
             // T-2.1: sample JSON loads and a field prints
             Dictionary<string, string> test = DataLoader.Load<Dictionary<string, string>>("test.json");

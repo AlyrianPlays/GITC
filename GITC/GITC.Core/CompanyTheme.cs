@@ -26,7 +26,7 @@ namespace GITC.Core
 
         private static List<Company> _companies;
 
-        // companies.json, loaded once; off-palette colours are logged on load
+        // companies.json, loaded once; ContentCheck reports off-palette colours
         public static List<Company> companies
         {
             get
@@ -34,7 +34,8 @@ namespace GITC.Core
                 if (_companies == null)
                 {
                     _companies = DataLoader.Load<List<Company>>("companies.json") ?? new List<Company>();
-                    Palette.ValidateCompanies(_companies);
+                    //Deprecated: part of the report in ContentCheck (T-17.2)
+                    //Palette.ValidateCompanies(_companies);
                 }
                 return _companies;
             }

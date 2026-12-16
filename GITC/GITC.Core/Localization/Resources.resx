@@ -546,4 +546,7 @@ click them, use the arrow keys, or 1 to 4.</value>
 The clock, and your Operator Points. Last until the clock reaches zero.
 Mistakes cost points. With none left, the contract is lost.</value>
   </data>
+  <data name="Menu_ContentProblems" xml:space="preserve">
+    <value>CONTENT PROBLEMS: {0} (full list: {1})</value>
+  </data>
 </root>

@@ -14,6 +14,12 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 
 ---
 
+## Checking your changes
+At every start the game reads all of these files and lists what is wrong on the main menu, in red: files that don't parse (with the line),
+misspelled properties, and names that lead nowhere (missions, scenes, modules, events, levels, pictures, colours outside the palette...).
+The full list is also in `content_report.txt` next to the save file, together with notes such as missing translations. The game still runs:
+a broken file is left out and everything else works. To see the report in a terminal, set `GITC_LOG=1`.
+
 ## `companies.json` — `List<Company>`
 | Field | Type | Notes |
 |---|---|---|
@@ -77,7 +83,7 @@ Any module can also have `random` (`RandomTrigger`), for "every 45 to 90 seconds
 
 | Field | Default | Notes |
 |---|---|---|
-| `minIntervalSeconds`, `maxIntervalSeconds` | 0 | Random wait between events; a minimum of 0 switches the trigger off. The wait only counts while the module is free |
+| `minIntervalSeconds`, `maxIntervalSeconds` | 0 | Random wait between events; a minimum of 0 switches the trigger off, a maximum of 0 (or none) means the same as the minimum. The wait only counts while the module is free |
 | `firstAfterSeconds` | 0 | Wait before the first event; 0 = a normal interval |
 | `seconds` | 0 | Time to answer (commands, mazes); 0 = the module's default |
 | `commands` | `[]` | `tim`: one of these is asked for each time |

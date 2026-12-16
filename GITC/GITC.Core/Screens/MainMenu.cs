@@ -1,4 +1,8 @@
-﻿namespace GITC.Core
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System.Collections.Generic;
+
+namespace GITC.Core
 {
     // The first screen: New / Continue / Settings / Quit. Starting over asks twice when there is progress to lose.
     internal class MainMenu : MenuScreen
@@ -34,6 +38,29 @@
         {
             base.Open();
             confirmingNew = false;
+        }
+
+        private const int PROBLEMLINES = 8;
+
+        // What ContentCheck found at startup, in red between the menu and the footer
+        public override void Draw(SpriteBatch spriteBatch)
+        {
+            base.Draw(spriteBatch);
+            if (ContentCheck.problems.Count == 0)
+                return;
+            List<string> lines = new List<string>() { Loc.Format("Menu_ContentProblems", ContentCheck.problems.Count, ContentCheck.REPORTFILE) };
+            int columns = (int)((screen.Width - 2 * MARGIN) / font.MeasureString("H").X);
+            foreach (string problem in ContentCheck.problems)
+                lines.AddRange(TextTools.WordWrap("- " + problem, columns));
+            if (lines.Count > PROBLEMLINES + 1)
+            {
+                lines.RemoveRange(PROBLEMLINES, lines.Count - PROBLEMLINES);
+                lines.Add("...");
+            }
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+            for (int i = 0; i < lines.Count; i++)
+                spriteBatch.DrawString(font, lines[i], new Vector2(screen.X + MARGIN, screen.Bottom - 80 - (lines.Count - i) * (font.LineSpacing + 2)), i == 0 ? Color.Red : Color.IndianRed);
+            spriteBatch.End();
         }
 
         public override void Update(Microsoft.Xna.Framework.GameTime gameTime, InputManager input)

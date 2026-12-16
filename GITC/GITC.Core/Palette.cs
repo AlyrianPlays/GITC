@@ -60,6 +60,16 @@ namespace GITC.Core
             return Color.White;
         }
 
+        public static bool IsHex(string hex)
+        {
+            return !string.IsNullOrEmpty(hex) && hex.TrimStart('#').Length == 6 && int.TryParse(hex.TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _);
+        }
+
+        public static string ToHex(Color color)
+        {
+            return "#" + color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
+        }
+
         public static bool Contains(Color color)
         {
             return nes.Contains(new Color(color.R, color.G, color.B));
