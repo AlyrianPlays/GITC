@@ -13,6 +13,8 @@
         public string favLevelFile { get; set; }
         public VitalsConfig vitals { get; set; }
         public HimConfig him { get; set; }
+        // Random events for this module; null = scripted events only
+        public RandomTrigger random { get; set; }
 
         public ModuleConfig()
         {

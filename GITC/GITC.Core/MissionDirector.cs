@@ -5,14 +5,28 @@ namespace GITC.Core
 {
     // Puts the pressure on during a mission: fires the mission's scripted events on their second by raising them on the
     // module queue, the same way modules talk to each other. The modules decide what to do with them.
+    // Modules with a RandomTrigger also get random events, spaced by its interval.
     internal class MissionDirector
     {
+        // A module's random events: what can fire and how long until the next one
+        private class RandomSource
+        {
+            public ModuleTypes module { get; set; }
+            public RandomTrigger trigger { get; set; }
+            public float waitSeconds { get; set; }
+        }
+
+        // No random event in the last seconds of a mission: there would be no time to answer it
+        public const float QUIETENDSECONDS = 5f;
+
         public Mission mission { get; set; }
         // Seconds since the mission started
         public float elapsedSeconds { get; set; }
         // Scripted events in firing order, and the next one due
         public List<MissionEvent> script { get; set; }
         private int nextScripted { get; set; }
+        private List<RandomSource> randomSources { get; set; }
+        private Random random { get; set; }
 
         public MissionDirector(Mission mission)
         {
@@ -21,6 +35,100 @@ namespace GITC.Core
             // Stable for equal times: events on the same second fire in the order they were written
             List<MissionEvent> written = mission.def.events;
             script.Sort((a, b) => a.atSecond != b.atSecond ? a.atSecond.CompareTo(b.atSecond) : written.IndexOf(a).CompareTo(written.IndexOf(b)));
+
+            random = mission.def.seed == 0 ? new Random() : new Random(mission.def.seed);
+            randomSources = new List<RandomSource>();
+            foreach (ModuleTypes m in Enum.GetValues(typeof(ModuleTypes)))
+            {
+                RandomTrigger trigger = TriggerFor(m);
+                if (trigger == null || trigger.minIntervalSeconds <= 0f || !mission.def.HasModule(m))
+                    continue;
+                RandomSource source = new RandomSource() { module = m, trigger = trigger };
+                source.waitSeconds = trigger.firstAfterSeconds > 0f ? trigger.firstAfterSeconds : NextInterval(source);
+                randomSources.Add(source);
+            }
+        }
+
+        // ModuleConfig.random, or the interval in the HIM's own settings
+        private RandomTrigger TriggerFor(ModuleTypes moduleType)
+        {
+            ModuleConfig config = mission.def.ConfigFor(moduleType);
+            if (config?.random != null)
+                return config.random;
+            if (moduleType == ModuleTypes.him && config?.him != null && config.him.minIntervalSeconds > 0f)
+                return new RandomTrigger() { minIntervalSeconds = config.him.minIntervalSeconds, maxIntervalSeconds = config.him.maxIntervalSeconds };
+            return null;
+        }
+
+        private float NextInterval(RandomSource source)
+        {
+            float min = source.trigger.minIntervalSeconds;
+            float max = Math.Max(min, source.trigger.maxIntervalSeconds);
+            return min + (float)random.NextDouble() * (max - min);
+        }
+
+        // Still dealing with the last request (or, for the vitals, already in trouble)
+        private bool IsBusy(ModuleTypes moduleType)
+        {
+            switch (mission.moduleManager.Get(moduleType))
+            {
+                case TIMModule tim:
+                    return tim.challenges.Count > 0;
+                case LVMModule lvm:
+                    return lvm.isChallengeActive;
+                case HIMModule him:
+                    return him.isPuzzleActive;
+                case VMModule vm:
+                    return vm.model.isDead || vm.model.vitals.Exists(v => v.isCritical);
+                default:
+                    return false;
+            }
+        }
+
+        private void UpdateRandom(float deltaSeconds)
+        {
+            foreach (RandomSource source in randomSources)
+            {
+                if (IsBusy(source.module))
+                    continue;
+                source.waitSeconds -= deltaSeconds;
+                if (source.waitSeconds > 0f)
+                    continue;
+                source.waitSeconds = NextInterval(source);
+                if (mission.timeRemaining < QUIETENDSECONDS)
+                    continue;
+                MissionEvent picked = PickEvent(source);
+                if (picked != null)
+                    Fire(picked);
+            }
+        }
+
+        // One of the trigger's events, or the module's natural one
+        private MissionEvent PickEvent(RandomSource source)
+        {
+            RandomTrigger trigger = source.trigger;
+            if (trigger.events.Count > 0)
+                return trigger.events[random.Next(trigger.events.Count)];
+            MissionEvent natural = new MissionEvent();
+            if (trigger.seconds > 0)
+                natural.args["seconds"] = trigger.seconds.ToString();
+            switch (source.module)
+            {
+                case ModuleTypes.tim:
+                    if (trigger.commands.Count == 0)
+                        return null;
+                    natural.type = ModuleEventTypes.command_required.ToString();
+                    natural.args["command"] = trigger.commands[random.Next(trigger.commands.Count)];
+                    return natural;
+                case ModuleTypes.lvm:
+                    natural.type = ModuleEventTypes.maze_required.ToString();
+                    return natural;
+                case ModuleTypes.him:
+                    natural.type = ModuleEventTypes.him_started.ToString();
+                    return natural;
+                default:
+                    return null;
+            }
         }
 
         public void Update(float deltaSeconds)
@@ -31,6 +139,7 @@ namespace GITC.Core
                 Fire(script[nextScripted]);
                 nextScripted++;
             }
+            UpdateRandom(deltaSeconds);
         }
 
         private void Fire(MissionEvent missionEvent)

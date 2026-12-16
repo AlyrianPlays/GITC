@@ -596,6 +596,39 @@ namespace GITC.Core
             System.Diagnostics.Debug.WriteLine("DevChecks director: active=" + scriptActive + " (expect tim,vm,him,pm), " + scriptVitals + " (expect 82.5 bpm, drift -0.05), console='" + scriptLine + "', vitals death without FAV -" + (scriptOps - script.operatorPoints)
                 + " (expect 10), VM back=" + !scriptVm.model.isDead + ", HIM steps=" + (((HIMModule)script.moduleManager.Get(ModuleTypes.him)).puzzle?.sequence.Count) + " (expect 3), events: " + scriptSeen.Trim());
 
+            // T-10.2: random events keep to their interval, repeat with the same seed, and never stack on an unfinished request
+            MissionDef RandomDef(int seed)
+            {
+                return new MissionDef() { id = "debug_random", durationSeconds = 600, startingOps = 100000, seed = seed, modules = new List<ModuleConfig>() {
+                    new ModuleConfig() { module = "tim", random = new RandomTrigger() { minIntervalSeconds = 10, maxIntervalSeconds = 20, seconds = 4, commands = { "ping relay", "sync clock" } } },
+                    new ModuleConfig() { module = "him", him = new HimConfig() { minIntervalSeconds = 45, maxIntervalSeconds = 90, inputTimeoutSeconds = 2 } } } };
+            }
+            string RandomRun(MissionDef def, out string gaps)
+            {
+                Mission randomMission = new Mission(game, def);
+                List<float> timAt = new List<float>(), himAt = new List<float>();
+                string order = "";
+                System.Action<ModuleEvent> prev = randomMission.moduleManager.eventHandler;
+                randomMission.moduleManager.eventHandler = e =>
+                {
+                    if (e.type == ModuleEventTypes.command_required) { timAt.Add(randomMission.director.elapsedSeconds); order += e.tag + ";"; }
+                    if (e.type == ModuleEventTypes.him_started) himAt.Add(randomMission.director.elapsedSeconds);
+                    prev(e);
+                };
+                RunMission(game, randomMission, 600f);
+                string Spread(List<float> at)
+                {
+                    float low = float.MaxValue, high = 0f;
+                    for (int i = 1; i < at.Count; i++) { low = Math.Min(low, at[i] - at[i - 1]); high = Math.Max(high, at[i] - at[i - 1]); }
+                    return at.Count + "x every " + low.ToString("0") + "-" + high.ToString("0") + "s";
+                }
+                gaps = "commands " + Spread(timAt) + ", HIM " + Spread(himAt);
+                return order + string.Join(",", himAt);
+            }
+            string randomFirst = RandomRun(RandomDef(5), out string randomGaps);
+            System.Diagnostics.Debug.WriteLine("DevChecks random events: " + randomGaps + " (expect 14-24 s = interval + 4 s answer time, and 45-90 s + about 5 s), same seed repeats=" + (RandomRun(RandomDef(5), out _) == randomFirst)
+                + ", other seed differs=" + (RandomRun(RandomDef(6), out _) != randomFirst));
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

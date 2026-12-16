@@ -43,6 +43,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `activeModules` | `[]` | Module names switched on; empty = all. The TIM is always on. Modules left out show MODULE OFFLINE |
 | `modules` | `[]` | `ModuleConfig` list (below) |
 | `events` | `[]` | Scripted beats, `MissionEvent` list (below) |
+| `seed` | 0 | Seed for the random events; 0 = different every time |
 | `penalties` | `{}` | OP penalty overrides by name (see the penalty table at the end) |
 | `winSceneId` | | Scene played after a win |
 
@@ -64,6 +65,19 @@ mission clock has run for `atSecond` seconds. Argument values can be text, numbe
 
 ### `ModuleConfig`
 `module`, `enabled` (true), `difficulty` (1), and one of: `maze` (`MazeConfig`), `favLevelFile`, `vitals` (`VitalsConfig`), `him` (`HimConfig`).
+
+Any module can also have `random` (`RandomTrigger`), for "every 45 to 90 seconds" style pressure:
+`{ "module": "tim", "random": { "minIntervalSeconds": 20, "maxIntervalSeconds": 40, "seconds": 10, "commands": [ "ping relay", "sync clock" ] } }`
+
+| Field | Default | Notes |
+|---|---|---|
+| `minIntervalSeconds`, `maxIntervalSeconds` | 0 | Random wait between events; a minimum of 0 switches the trigger off. The wait only counts while the module is free |
+| `firstAfterSeconds` | 0 | Wait before the first event; 0 = a normal interval |
+| `seconds` | 0 | Time to answer (commands, mazes); 0 = the module's default |
+| `commands` | `[]` | `tim`: one of these is asked for each time |
+| `events` | `[]` | Any module: one of these `MissionEvent`s fires each time. `vm` and `fav` need this; `tim`, `lvm` and `him` have a natural event |
+
+Nothing random fires in the last 5 seconds of a mission. The HIM's `minIntervalSeconds`/`maxIntervalSeconds` in `HimConfig` are a short form of the same thing.
 
 - `MazeConfig`: `width`, `height` (0 = from difficulty), `seed` (0 = random), `revealRadius` (0 = all), `regenerateOnFail`, `wrongTurnPenalty` (10), `timeLimitSeconds` (60, used when a `maze_required` event gives no time), `timeoutPenalty` (10). The LVM only shows a maze after a `maze_required` event (amount = seconds, 0 = use `timeLimitSeconds`); a company or mission makes mazes tighter by sending shorter times and more requests.
 - `VitalsConfig`: `heartRate`, `sanity`, `temperature`, each a `VitalRange`: `start`, `safeMin`, `safeMax`, `driftPerSecond`, `deathSeconds` (10).

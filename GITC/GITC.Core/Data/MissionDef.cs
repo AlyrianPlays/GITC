@@ -22,6 +22,8 @@ namespace GITC.Core
         public List<ModuleConfig> modules { get; set; }
         // Scripted events, fired by the director
         public List<MissionEvent> events { get; set; }
+        // Seed for the random events (ModuleConfig.random); 0 = different every time
+        public int seed { get; set; }
         // OP penalty overrides by name (command_failed, vm_death, fav_death, fav_spotted, wrong_turn, maze_timeout, him_failed);
         // missing = default (see the penalty table in docs/DATA_FORMATS.md)
         public Dictionary<string, int> penalties { get; set; }
