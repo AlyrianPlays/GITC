@@ -14,7 +14,7 @@ namespace GITC.Core
     //   type:hel           typed characters                  line:help          typed characters, then Enter
     //   click:960,540      left click (logical coordinates)  move:960,540       move the mouse
     //   shot:name          save the frame as GITC_SHOTDIR/name.png              exit
-    //   music              print what the music is doing
+    //   music              print what the music is doing        burst:glitch        trigger a ScreenEffects burst
     // While a script runs, the real keyboard and mouse are ignored.
     internal static class DevTools
     {
@@ -96,6 +96,8 @@ namespace GITC.Core
                 }
                 else if (!step.done && step.action == "shot")
                     pendingShot = step.arg;
+                else if (!step.done && step.action == "burst")
+                    currGame.postProcess.Trigger(Enum.Parse<ScreenEffects>(step.arg));
                 else if (!step.done && step.action == "music")
                     Console.WriteLine("music at " + step.time.ToString(CultureInfo.InvariantCulture) + ": '" + currGame.audio.playingMusic + "' at " + Microsoft.Xna.Framework.Media.MediaPlayer.PlayPosition.TotalSeconds.ToString("0.0") + " s, volume " + Microsoft.Xna.Framework.Media.MediaPlayer.Volume.ToString("0.00"));
                 else if (step.action == "exit")
@@ -159,10 +161,16 @@ namespace GITC.Core
         }
 
         // Saves the finished frame if a shot is due (call with no render target set)
-        public static void SaveShot(RenderTarget2D target)
+        // Draws the frame once more the way it goes to the screen (shader, cursor), at exactly 1920x1080, and saves that
+        public static void SaveShot(GraphicsDevice device, Action<Rectangle> drawFinal)
         {
             if (pendingShot == null)
                 return;
+            using RenderTarget2D target = new RenderTarget2D(device, (int)Globals.ScreenWidthLogical, (int)Globals.ScreenHeightLogical);
+            device.SetRenderTarget(target);
+            device.Clear(Color.Black);
+            drawFinal(target.Bounds);
+            device.SetRenderTarget(null);
             string path = Path.Combine(Environment.GetEnvironmentVariable("GITC_SHOTDIR") ?? ".", pendingShot + ".png");
             pendingShot = null;
             using FileStream file = File.Create(path);

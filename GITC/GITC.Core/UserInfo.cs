@@ -61,6 +61,14 @@ namespace GITC.Core
             iSettings[(int)ISettings.volume_music] = 70;
             iSettings[(int)ISettings.volume_sfx] = 100;
 
+            bSettings[(int)BSettings.crt] = true;
+            iSettings[(int)ISettings.crt_scanlines] = 40;
+            iSettings[(int)ISettings.crt_curvature] = 40;
+            iSettings[(int)ISettings.crt_glow] = 40;
+            iSettings[(int)ISettings.crt_vignette] = 50;
+            iSettings[(int)ISettings.crt_noise] = 30;
+            iSettings[(int)ISettings.crt_events] = 100;
+
             
             keyBinds[(int)KeyBinds.fav_left] = (int)Keys.A;
             keyBinds[(int)KeyBinds.fav_right] = (int)Keys.D;

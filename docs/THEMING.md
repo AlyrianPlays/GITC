@@ -56,3 +56,31 @@ The overworld's CLIENT panel also draws the selected company's logo at full stre
 | Logo faintness | `logoOpacity` for that company (default 0.2) |
 | Logo size | the constant in `CompanyTheme` (448) |
 | Border strength | re-export `HUD_ScreenOverlay.png` with a different alpha |
+
+## The CRT screen
+
+`PostProcess.cs` puts the finished 1920x1080 frame on the display through `Content/Shaders/CRT.fx`.
+
+**Layering:** the shader only works on the glass, the black area inside the brown casing (`HudLayout.Glass`). The casing, the
+time and OP pills and the HIM dial are solid objects around the screen, so they stay sharp, and the dial can still be read
+through a burst of static. The company-coloured module borders are *on* the screen: they are drawn before the shader, bend with
+it, and glow. The mouse pointer is drawn after it and stays exactly where the mouse is.
+
+| Setting (0-100 unless noted) | Default | What it does |
+|---|---|---|
+| CRT screen (on/off) | on | Everything below; off draws the plain picture, for slow machines |
+| Scanlines | 40 | A darker line every 4 px, one per HUD art pixel |
+| Curvature | 40 | Bends the picture outwards. `PostProcess.Bend` bends the mouse the same way: keep `MAXBEND` there and `MaxBend` in the shader equal |
+| Glow | 40 | Bright parts spill into their surroundings |
+| Dark corners | 50 | Vignette |
+| Noise | 30 | Grain, and a 2% slow brightness wobble |
+| Event flashes | 100 | The bursts below |
+
+| Burst | When | Fades in |
+|---|---|---|
+| Red pulse | Operator Points are lost | 0.7 s |
+| Static | The HIM takes over | 0.6 s |
+| Glitch | The field agent dies | 0.9 s |
+
+A burst can't restart until it has mostly faded, so repeated events never strobe. To tie one to another event, add a row to
+`PostProcess.eventBursts`. If the shader fails to load, the game logs it and draws the plain picture.

@@ -36,6 +36,13 @@ namespace GITC.Core
             AddLevel("MASTER VOLUME", ISettings.volume_master);
             AddLevel("MUSIC VOLUME", ISettings.volume_music);
             AddLevel("EFFECTS VOLUME", ISettings.volume_sfx);
+            AddToggle("CRT SCREEN", BSettings.crt, null);
+            AddLevel("  SCANLINES", ISettings.crt_scanlines, () => info.bSettings[(int)BSettings.crt]);
+            AddLevel("  CURVATURE", ISettings.crt_curvature, () => info.bSettings[(int)BSettings.crt]);
+            AddLevel("  GLOW", ISettings.crt_glow, () => info.bSettings[(int)BSettings.crt]);
+            AddLevel("  DARK CORNERS", ISettings.crt_vignette, () => info.bSettings[(int)BSettings.crt]);
+            AddLevel("  NOISE", ISettings.crt_noise, () => info.bSettings[(int)BSettings.crt]);
+            AddLevel("  EVENT FLASHES", ISettings.crt_events, () => info.bSettings[(int)BSettings.crt]);
             items.Add(new MenuItem() { label = () => "BACK", activate = Leave });
             onBack = Leave;
         }
@@ -55,11 +62,12 @@ namespace GITC.Core
         }
 
         // A 0-100 setting drawn as a bar
-        private void AddLevel(string label, ISettings setting)
+        private void AddLevel(string label, ISettings setting, Func<bool> enabled = null)
         {
             items.Add(new MenuItem()
             {
                 label = () => label,
+                enabled = enabled,
                 value = () => info.iSettings[(int)setting] == 0 ? "OFF" : new string('|', info.iSettings[(int)setting] / VOLUMESTEP).PadRight(100 / VOLUMESTEP, '.'),
                 adjust = direction => info.iSettings[(int)setting] = Math.Clamp(info.iSettings[(int)setting] + direction * VOLUMESTEP, 0, 100)
             });

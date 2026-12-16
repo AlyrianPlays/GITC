@@ -140,6 +140,12 @@
 /processorParam:TextureFormat=Color
 /build:Logo_Whiteout.png
 
+#begin Shaders/CRT.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/CRT.fx
+
 #----------------------------- Audio placeholders ---------------------------#
 # Files still to be made. A listed file that does not exist breaks the build, so each entry stays commented out until
 # the file is in Content/Audio: then remove the "# " in front of its five lines. Full list and formats: docs/ASSETS.md.

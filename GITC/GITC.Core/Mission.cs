@@ -76,13 +76,17 @@ namespace GITC.Core
 
         private void Charge(string name, int defaultAmount)
         {
+            int before = operatorPoints;
             operatorPoints = Math.Max(0, operatorPoints - PenaltyFor(name, defaultAmount));
+            if (operatorPoints < before)
+                currGame.postProcess?.Trigger(ScreenEffects.red_pulse);
         }
 
         // Every Operator Point change of the mission happens here
         private void HandleEvent(ModuleEvent moduleEvent)
         {
             currGame.audio?.PlayEvent(moduleEvent);
+            currGame.postProcess?.OnEvent(moduleEvent);
             switch (moduleEvent.type)
             {
                 case ModuleEventTypes.op_penalty:

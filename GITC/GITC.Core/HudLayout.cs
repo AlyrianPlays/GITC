@@ -22,6 +22,9 @@ namespace GITC.Core
         public static readonly Rectangle FAV = new Rectangle(SCREENLEFT, SCREENTOP + QUADHEIGHT + QUADGUTTERY, QUADWIDTH, QUADHEIGHT);
         public static readonly Rectangle VM = new Rectangle(SCREENLEFT + QUADWIDTH + QUADGUTTERX, SCREENTOP + QUADHEIGHT + QUADGUTTERY, QUADWIDTH, QUADHEIGHT);
 
+        // The whole screen glass inside the brown casing; the CRT shader works on this area only
+        public static readonly Rectangle Glass = new Rectangle(40, 40, 1616, 1000);
+
         // Right rail: Progress Meter pills and the HIM dial
         public static readonly Rectangle TimePill = new Rectangle(1672, 72, 224, 56);
         public static readonly Rectangle OPPill = new Rectangle(1672, 136, 224, 56);

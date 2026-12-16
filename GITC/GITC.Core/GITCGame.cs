@@ -24,6 +24,7 @@ namespace GITC.Core
         internal GameState currGameState { get; set; }
         internal ContentRegistry _content { get; set; }
         internal AudioManager audio { get; set; }
+        internal PostProcess postProcess { get; set; }
         private SpriteFont _gameFont { get; set; }
         private RenderTarget2D _renderTarget { get; set; }
         private Rectangle _viewRect { get; set; }
@@ -100,6 +101,7 @@ namespace GITC.Core
 
             //TESTING, REMOVE AFTER
             DevChecks.Run(this);
+            postProcess.ClearBursts();
         }
 
         /// <summary>
@@ -110,6 +112,8 @@ namespace GITC.Core
             _content = new ContentRegistry(Content, GraphicsDevice);
             _content.LoadAll();
             DevTools.AddTestSprites(_content, GraphicsDevice);
+            postProcess = new PostProcess(this);
+            postProcess.Load(Content);
             _gameFont = _content.GetFont(ContentRegistry.DEFAULTFONT);
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             //Created once and reused every frame (was allocated per frame in Draw)
@@ -163,17 +167,19 @@ namespace GITC.Core
 
         /// <summary>
         /// Converts a window/back-buffer point (e.g. the mouse) to 1920x1080 logical coordinates,
-        /// using the same letterbox math as Draw.
+        /// using the same letterbox math as Draw and the same curvature as the CRT shader.
         /// </summary>
         internal Point ScreenToLogical(Point screenPoint)
         {
             Rectangle view = GetLetterboxRect();
-            return new Point((int)((screenPoint.X - view.X) * Globals.ScreenWidthLogical / view.Width),
-                             (int)((screenPoint.Y - view.Y) * Globals.ScreenHeightLogical / view.Height));
+            Vector2 logical = new Vector2((screenPoint.X - view.X) * Globals.ScreenWidthLogical / view.Width,
+                                          (screenPoint.Y - view.Y) * Globals.ScreenHeightLogical / view.Height);
+            logical = postProcess.Bend(logical);
+            return new Point((int)logical.X, (int)logical.Y);
         }
 
         /// <summary>
-        /// The reverse of ScreenToLogical (used by scripted clicks, see DevTools).
+        /// The reverse of ScreenToLogical, without the curvature (used by scripted clicks, see DevTools).
         /// </summary>
         internal Point LogicalToScreen(Point logicalPoint)
         {
@@ -206,23 +212,29 @@ namespace GITC.Core
         private const int CURSORSCALE = 2;
 
         /// <summary>
-        /// Draws the in-game cursor at the mouse position (logical coordinates), filled with the theme colour.
+        /// Draws the in-game cursor at the mouse position, filled with the theme colour. It goes on after the CRT shader,
+        /// straight onto the final picture, so it always sits exactly where the mouse is.
         /// Hidden while the window is inactive or the mouse is outside the letterboxed picture.
         /// To use art instead, add Content/Cursor.png, a texture manifest key "cursor", and draw it here at the same point.
         /// </summary>
-        private void DrawCursor()
+        private void DrawCursor(Rectangle view)
         {
             if ((!IsActive && !DevTools.isScripted) || IsMouseVisible)
                 return;
-            Point mouse = currGameState.input.mouseLogical;
-            if (mouse.X < 0 || mouse.Y < 0 || mouse.X >= (int)Globals.ScreenWidthLogical || mouse.Y >= (int)Globals.ScreenHeightLogical)
+            Rectangle window = GetLetterboxRect();
+            Point screenMouse = currGameState.input.currMouseState.Position;
+            if (!window.Contains(screenMouse))
                 return;
+            // Logical position before the curvature, drawn at the picture's scale
+            Vector2 mouse = new Vector2((screenMouse.X - window.X) * Globals.ScreenWidthLogical / window.Width, (screenMouse.Y - window.Y) * Globals.ScreenHeightLogical / window.Height);
+            float scale = view.Width / Globals.ScreenWidthLogical;
+            Matrix toView = Matrix.CreateTranslation(mouse.X, mouse.Y, 0f) * Matrix.CreateScale(scale, scale, 1f) * Matrix.CreateTranslation(view.X, view.Y, 0f);
 
             // White theme (neutral) would vanish into the white outline, so it gets a black fill
             Color theme = currGameState.currentTheme.color;
             Color fill = theme == Color.White ? Color.Black : theme;
 
-            _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+            _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, toView);
             for (int y = 0; y < cursorArt.Length; y++)
             {
                 for (int x = 0; x < cursorArt[y].Length; x++)
@@ -231,7 +243,7 @@ namespace GITC.Core
                     if (c == '.')
                         continue;
                     _spriteBatch.Draw(_content.pixel,
-                                      new Rectangle(mouse.X + x * CURSORSCALE, mouse.Y + y * CURSORSCALE, CURSORSCALE, CURSORSCALE),
+                                      new Rectangle(x * CURSORSCALE, y * CURSORSCALE, CURSORSCALE, CURSORSCALE),
                                       c == 'O' ? Color.White : fill);
                 }
             }
@@ -274,6 +286,7 @@ namespace GITC.Core
             // TODO: Add your update logic here
             currGameState.Update(gameTime);
             audio.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
+            postProcess.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             //TESTING, REMOVE AFTER: verify window-to-logical mouse mapping
             if (currGameState.currMouseState.LeftButton == ButtonState.Pressed && currGameState.lastMouseState.LeftButton == ButtonState.Released)
@@ -363,20 +376,28 @@ namespace GITC.Core
 
             currGameState.DrawOverlay(_spriteBatch);
 
-            //Cursor goes on top of everything, including the pause and result overlays
-            DrawCursor();
-
             //Reset RenderTarget and draw the target to the back buffer, uniformly scaled and letterboxed
             GraphicsDevice.SetRenderTarget(null);
             GraphicsDevice.Clear(Color.Black);
 
             _viewRect = GetLetterboxRect();
-            _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-            _spriteBatch.Draw(renderTarget, _viewRect, Color.White);
-            _spriteBatch.End();
-            DevTools.SaveShot(renderTarget);
+            //Deprecated: plain copy to the back buffer, PostProcess does it now and adds the CRT look (T-14.1)
+            //_spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            //_spriteBatch.Draw(renderTarget, _viewRect, Color.White);
+            //_spriteBatch.End();
+            DrawFinal(renderTarget, _viewRect);
+            DevTools.SaveShot(GraphicsDevice, view => DrawFinal(renderTarget, view));
 
             base.Draw(gameTime);
+        }
+
+        /// <summary>
+        /// Last step of a frame: the finished picture through the CRT shader, then the cursor on top of everything.
+        /// </summary>
+        private void DrawFinal(RenderTarget2D picture, Rectangle view)
+        {
+            postProcess.Draw(_spriteBatch, picture, view);
+            DrawCursor(view);
         }
     }
 }

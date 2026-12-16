@@ -759,6 +759,15 @@ namespace GITC.Core
             System.Diagnostics.Debug.WriteLine("DevChecks animation: idle+dead frames=" + animFrames + " (expect 01010 2333), west mirrored=" + animFlipped + ", frame 5 source=" + anim.SourceRect() + " flipped=" + anim.isFlipped + " (expect X:8 Y:10, False), set without art=" + (AnimatedSprite.Load(game._content, "nope") == null));
             anim.texture.Dispose();
 
+            // T-14.1: the mouse is bent like the picture: nothing at the centre or on the casing, pushed outwards near a corner
+            Microsoft.Xna.Framework.Vector2 bentCentre = game.postProcess.Bend(HudLayout.Glass.Center.ToVector2());
+            Microsoft.Xna.Framework.Vector2 bentCorner = game.postProcess.Bend(new Microsoft.Xna.Framework.Vector2(100, 100));
+            Microsoft.Xna.Framework.Vector2 bentDial = game.postProcess.Bend(new Microsoft.Xna.Framework.Vector2(1700, 800));
+            for (int i = 0; i < 3; i++) game.postProcess.Trigger(ScreenEffects.red_pulse);
+            game.postProcess.Update(0.1f);
+            game.postProcess.Trigger(ScreenEffects.red_pulse);
+            System.Diagnostics.Debug.WriteLine("DevChecks CRT: shader=" + (game.postProcess.effect != null) + " on=" + game.postProcess.isOn + ", centre " + bentCentre + ", (100,100) -> " + bentCorner + ", dial " + bentDial + ", red pulse=" + game.postProcess.bursts[(int)ScreenEffects.red_pulse].ToString("0.00") + " (expect 0.86: no restart while strong)");
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

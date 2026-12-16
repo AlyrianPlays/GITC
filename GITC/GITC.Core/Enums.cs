@@ -60,7 +60,17 @@ namespace GITC.Core
         fullscreen,
         v_sync,
         // Show the operating system's pointer instead of the in-game one
-        system_cursor
+        system_cursor,
+        // The CRT shader as a whole (off = plain picture, for slow machines)
+        crt
+    }
+
+    // Short bursts of the CRT shader when something happens in a mission
+    public enum ScreenEffects
+    {
+        red_pulse,
+        static_burst,
+        glitch
     }
 
     public enum ISettings
@@ -70,7 +80,14 @@ namespace GITC.Core
         // 0-100
         volume_master,
         volume_music,
-        volume_sfx
+        volume_sfx,
+        crt_scanlines,
+        crt_curvature,
+        crt_glow,
+        crt_vignette,
+        crt_noise,
+        // Strength of the ScreenEffects bursts
+        crt_events
     }
 
     public enum UserStats
