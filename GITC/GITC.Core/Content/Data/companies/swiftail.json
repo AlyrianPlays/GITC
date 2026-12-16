@@ -1,1 +1,9 @@
-{ "companyId": "swiftail", "missions": [] }
+{
+  // Outline only: the missions are written out in full with the Swiftail content
+  "companyId": "swiftail",
+  "missions": [
+    { "id": "swiftail_01", "name": "First Delivery", "description": "Walk the agent through a quiet site.", "unlockedByDefault": true, "unlocks": [ "swiftail_02" ] },
+    { "id": "swiftail_02", "name": "Night Shift", "description": "The guards are awake this time.", "unlocks": [ "swiftail_03" ] },
+    { "id": "swiftail_03", "name": "Fox Hunt", "description": "Everything at once." }
+  ]
+}

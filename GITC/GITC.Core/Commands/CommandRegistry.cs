@@ -24,6 +24,7 @@ namespace GITC.Core
             lastUsed = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             BuiltinCommands.Register(this);
             VitalCommands.Register(this);
+            OverworldCommands.Register(this);
             DebugCommands.Register(this);
         }
 

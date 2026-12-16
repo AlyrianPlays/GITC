@@ -13,6 +13,12 @@
   { "name": "stimulate", "scope": "mission", "cooldownSeconds": 8, "description": "Raise the agent's heart rate" },
   { "name": "warm",      "scope": "mission", "cooldownSeconds": 6, "description": "Raise the agent's body temperature" },
   { "name": "cool",      "scope": "mission", "cooldownSeconds": 6, "description": "Lower the agent's body temperature" },
+  // Overworld only: choosing work (Commands/OverworldCommands.cs)
+  { "name": "companies", "scope": "overworld", "description": "List the companies you can work for" },
+  { "name": "select",    "scope": "overworld", "description": "Choose a company: select <company>" },
+  { "name": "missions",  "scope": "overworld", "description": "List a company's contracts" },
+  { "name": "start",     "scope": "overworld", "description": "Take a contract: start <number>" },
+  { "name": "status",    "scope": "overworld", "description": "Show your record" },
   // Hidden command, declared but not implemented yet (shows the friendly message)
   { "name": "whispers",  "hidden": true, "description": "..." },
   //TESTING: start any mission from its id

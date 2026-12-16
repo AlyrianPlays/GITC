@@ -13,6 +13,8 @@ namespace GITC.Core
         public string companyId { get; set; }
         // NES palette colour applied to HUD_ScreenOverlay.png
         public Color color { get; set; }
+        // The colour lightened for small text on black: the dark blue and purple are hard to read as they are
+        public Color textColor { get { return Color.Lerp(color, Color.White, 0.35f); } }
         // ContentRegistry texture key, empty for no logo
         public string logoKey { get; set; }
         public float logoOpacity { get; set; }

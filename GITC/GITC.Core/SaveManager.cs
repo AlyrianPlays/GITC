@@ -70,9 +70,16 @@ namespace GITC.Core
                 current.version = SaveData.CURRENTVERSION;
         }
 
-        public bool IsMissionUnlocked(string missionId)
+        // Unlocked by finishing another mission, or open from the start
+        public bool IsMissionUnlocked(MissionDef def)
         {
-            return current.unlockedMissions.Contains(missionId);
+            return def.unlockedByDefault || current.unlockedMissions.Contains(def.id);
+        }
+
+        // Most Operator Points left at the end of a won run, 0 if it was never won
+        public int BestScore(string missionId)
+        {
+            return current.bestScores.TryGetValue(missionId, out int best) ? best : 0;
         }
 
         public bool IsMissionCompleted(string missionId)

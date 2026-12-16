@@ -24,6 +24,8 @@ namespace GITC.Core
         public string musicKey { get; set; }
         // Mission file relative to Content/Data/ (a CompanyMissions json), empty if the company has no missions yet
         public string missionFile { get; set; }
+        // Save flag needed before the overworld shows this company; empty = always shown
+        public string unlockFlag { get; set; }
         // Event/difficulty multiplier per module name ("fav", "tim", ...); missing = 1.0. Used by the mission director.
         public Dictionary<string, float> moduleWeights { get; set; }
 

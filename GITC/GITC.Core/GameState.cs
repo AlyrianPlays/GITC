@@ -34,6 +34,7 @@ namespace GITC.Core
         // True once the end of currMission has been recorded in the save
         private bool missionReported { get; set; }
         public MissionResultScreen resultScreen { get; set; }
+        public Overworld overworld { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
         // Pass-throughs to InputManager, kept so existing callers keep working
         public MouseState currMouseState { get { return input.currMouseState; } }
@@ -59,6 +60,7 @@ namespace GITC.Core
             currentTheme = CompanyTheme.neutral;
             saveManager = new SaveManager();
             saveManager.Load();
+            overworld = new Overworld(currGame);
             StartDebugMission();
             resultScreen = new MissionResultScreen(currGame);
             //Deprecated: console state moved into TIMModule (T-5.1)
@@ -101,7 +103,7 @@ namespace GITC.Core
         private void ReturnToOverworld()
         {
             currMission = null;
-            currentTheme = CompanyTheme.neutral;
+            overworld.ApplyTheme();
             currentGameState = GameStates.overworld;
         }
 
@@ -159,9 +161,10 @@ namespace GITC.Core
                 case GameStates.mainmenu:
                     break;
                 case GameStates.overworld:
-                    //TESTING, REMOVE AFTER: Enter restarts the debug mission until the real overworld exists (T-11.1)
-                    if (input.Pressed(KeyBinds.confirm))
-                        StartDebugMission();
+                    //Deprecated: Enter restarted the debug mission until the real overworld existed (T-11.1); `mission` does that now
+                    //if (input.Pressed(KeyBinds.confirm))
+                    //    StartDebugMission();
+                    overworld.Update(gameTime, input);
                     break;
                 case GameStates.interact:
                     break;
@@ -301,6 +304,8 @@ namespace GITC.Core
         {
             if (currMission != null && (currentGameState == GameStates.play || currentGameState == GameStates.pause))
                 moduleManager.Draw(spriteBatch);
+            else if (currentGameState == GameStates.overworld)
+                overworld.Draw(spriteBatch);
         }
 
         // Drawn last, over everything (call with no SpriteBatch open)
@@ -309,15 +314,6 @@ namespace GITC.Core
             if (currMission != null && currMission.status != MissionStatus.running && currentGameState == GameStates.play)
                 resultScreen.Draw(spriteBatch, currMission);
 
-            if (currentGameState == GameStates.overworld)
-            {
-                SpriteFont stubFont = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
-                string stub = "OVERWORLD (stub) - press Enter to start the debug mission";
-                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
-                spriteBatch.Draw(currGame._content.pixel, new Microsoft.Xna.Framework.Rectangle(0, 0, 1920, 1080), Microsoft.Xna.Framework.Color.Black * 0.6f);
-                spriteBatch.DrawString(stubFont, stub, new Vector2(960 - stubFont.MeasureString(stub).X / 2, 520), Microsoft.Xna.Framework.Color.White);
-                spriteBatch.End();
-            }
 
             if (currentGameState != GameStates.pause)
                 return;

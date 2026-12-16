@@ -25,7 +25,8 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `logoOpacity` | float | Opacity of the logo behind the TIM, default 0.2 |
 | `logoKey` | string | ContentRegistry texture key |
 | `musicKey` | string | ContentRegistry song key (optional) |
-| `missionFile` | string | Path under `Data/`, e.g. `companies/swiftail.json` |
+| `missionFile` | string | Path under `Data/`, e.g. `companies/swiftail.json`. Without one the company shows "no open contracts" |
+| `unlockFlag` | string | Save flag needed before the overworld shows the company; empty = always shown. The two previous companies and Whiteout have one |
 | `moduleWeights` | object | Module name → how hard the company leans on it (default 1.0). Random events for that module come that many times as often; for `fav`, guards notice the agent that many times as fast. Scripted events are never changed |
 
 ## `companies/<id>.json` — `CompanyMissions`

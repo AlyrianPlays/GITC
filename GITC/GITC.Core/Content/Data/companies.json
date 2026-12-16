@@ -5,9 +5,9 @@
   { "id": "priden",          "name": "Priden",    "isPrior": false, "ceo": "Tali", "godName": "Talikaad",  "color": "#EBD320", "logoKey": "logo_lion" },
   { "id": "slithiss",        "name": "Slithiss",  "isPrior": false, "ceo": "Syl",  "godName": "Syllenia",  "color": "#49AA10", "logoKey": "logo_serpent" },
   { "id": "wisdus",          "name": "Wisdus",    "isPrior": false, "ceo": "Len",  "godName": "Hollendov", "color": "#2800BA", "logoKey": "logo_tome_scarf" },
-  { "id": "wisdus_prior",    "name": "Wisdus",    "isPrior": true,  "ceo": "Sada", "godName": "Sadaline",  "color": "#61D3E3", "logoKey": "logo_otter" },
-  { "id": "highmount_prior", "name": "Highmount", "isPrior": true,  "ceo": "Vin",  "godName": "Praejovin", "color": "#B21030", "logoKey": "logo_dragon" },
+  { "id": "wisdus_prior",    "name": "Wisdus",    "isPrior": true,  "ceo": "Sada", "godName": "Sadaline",  "color": "#61D3E3", "logoKey": "logo_otter", "unlockFlag": "company_wisdus_prior" },
+  { "id": "highmount_prior", "name": "Highmount", "isPrior": true,  "ceo": "Vin",  "godName": "Praejovin", "color": "#B21030", "logoKey": "logo_dragon", "unlockFlag": "company_highmount_prior" },
   { "id": "deepward",        "name": "Deepward",  "isPrior": false, "ceo": "Russ", "godName": "Ognatorus", "color": "#6110A2", "logoKey": "logo_kraken" },
   // The player is Whiteout's CEO (Lycrin) but does not know it
-  { "id": "whiteout",        "name": "Whiteout",  "isPrior": false, "ceo": "{player}", "godName": "Lycrin", "color": "#FFFFFF", "logoKey": "logo_wolf" }
+  { "id": "whiteout",        "name": "Whiteout",  "isPrior": false, "ceo": "{player}", "godName": "Lycrin", "color": "#FFFFFF", "logoKey": "logo_wolf", "unlockFlag": "company_whiteout" }
 ]
