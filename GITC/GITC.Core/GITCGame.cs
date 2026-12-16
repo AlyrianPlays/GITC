@@ -28,7 +28,8 @@ namespace GITC.Core
         private SpriteFont _gameFont { get; set; }
         private RenderTarget2D _renderTarget { get; set; }
         private Rectangle _viewRect { get; set; }
-        private readonly bool SHOWHUDDEBUG = Environment.GetEnvironmentVariable("GITC_HUDDEBUG") == "1"; //TESTING, REMOVE AFTER
+        //Deprecated: F12 switches the outlines on, or GITC_HUDDEBUG=1 as before (DebugOverlay, T-17.3)
+        //private readonly bool SHOWHUDDEBUG = Environment.GetEnvironmentVariable("GITC_HUDDEBUG") == "1"; //TESTING, REMOVE AFTER
         //Deprecated: replaced by ContentRegistry (T-1.6)
         //private Dictionary<string, Texture2D> _backgroundGameTextures {  get; set; }
         // Registry keys of the HUD layers, drawn in this order
@@ -368,7 +369,7 @@ namespace GITC.Core
         //                                                 textHeight / 4));
         //    _spriteBatch.Draw(cursTexture,cursRect,Color.White);
             //TESTING, REMOVE AFTER: outline the HudLayout regions to check them against HUD.png
-            if (SHOWHUDDEBUG)
+            if (currGameState.debugOverlay.showsOutlines)
             {
                 Rectangle[] debugRects = { HudLayout.TIM, HudLayout.FAV, HudLayout.LVM, HudLayout.VM, HudLayout.TimePill, HudLayout.OPPill, HudLayout.HIMDial };
                 Color[] debugColors = { Color.Lime, Color.Yellow, Color.Cyan, Color.Magenta, Color.Red, Color.White, Color.Orange };
@@ -379,6 +380,7 @@ namespace GITC.Core
             _spriteBatch.End();
 
             currGameState.DrawOverlay(_spriteBatch);
+            currGameState.debugOverlay.Draw(_spriteBatch, gameTime);
 
             //Reset RenderTarget and draw the target to the back buffer, uniformly scaled and letterboxed
             GraphicsDevice.SetRenderTarget(null);

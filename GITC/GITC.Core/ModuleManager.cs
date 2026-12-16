@@ -16,6 +16,9 @@ namespace GITC.Core
         // When true only the HIM receives input and the player can't change the focus (set by HIMModule while its puzzle runs)
         public bool inputLocked { get; set; }
         public Queue<ModuleEvent> events { get; set; }
+        //TESTING: the last events and how often each came in a row, for DebugOverlay
+        public List<(ModuleEvent moduleEvent, int count)> recentEvents { get; set; } = new List<(ModuleEvent moduleEvent, int count)>();
+        private const int RECENTEVENTS = 20;
         // Called for each event after the modules have seen it (Mission subscribes in T-4.1)
         public Action<ModuleEvent> eventHandler { get; set; }
 
@@ -99,11 +102,26 @@ namespace GITC.Core
             while (events.Count > 0)
             {
                 ModuleEvent e = events.Dequeue();
+                Remember(e);
                 foreach (GameModule m in modules)
                     if (m.isActive)
                         m.OnEvent(e);
                 eventHandler?.Invoke(e);
             }
+        }
+
+        //TESTING: the FAV sends heart rate nudges many times a second, so repeats are counted instead of listed
+        private void Remember(ModuleEvent e)
+        {
+            int last = recentEvents.Count - 1;
+            if (last >= 0 && recentEvents[last].moduleEvent.type == e.type && recentEvents[last].moduleEvent.source == e.source && recentEvents[last].moduleEvent.tag == e.tag)
+            {
+                recentEvents[last] = (e, recentEvents[last].count + 1);
+                return;
+            }
+            recentEvents.Add((e, 1));
+            if (recentEvents.Count > RECENTEVENTS)
+                recentEvents.RemoveAt(0);
         }
 
         // Focus follows a click inside a module, or the focus_* keybinds (F1-F4 by default)

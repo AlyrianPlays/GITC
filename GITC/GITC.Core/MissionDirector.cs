@@ -86,6 +86,17 @@ namespace GITC.Core
             }
         }
 
+        //TESTING: what is coming up, for DebugOverlay
+        public List<string> DescribeWaits()
+        {
+            List<string> waits = new List<string>();
+            if (nextScripted < script.Count)
+                waits.Add("next " + script[nextScripted].type + " " + (script[nextScripted].atSecond - elapsedSeconds).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+            foreach (RandomSource source in randomSources)
+                waits.Add("random " + source.module + " " + source.waitSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + (IsBusy(source.module) ? " (busy)" : ""));
+            return waits;
+        }
+
         private void UpdateRandom(float deltaSeconds)
         {
             foreach (RandomSource source in randomSources)

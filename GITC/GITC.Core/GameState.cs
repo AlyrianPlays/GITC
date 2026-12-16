@@ -46,6 +46,8 @@ namespace GITC.Core
         private GameStates pausedState { get; set; }
         private GameStates settingsReturnState { get; set; }
         private KeyboardState lastDebugKeys { get; set; }
+        //TESTING: F12
+        public DebugOverlay debugOverlay { get; set; }
         private bool wasWindowActive { get; set; }
         // Pass-throughs to InputManager, kept so existing callers keep working
         public MouseState currMouseState { get { return input.currMouseState; } }
@@ -79,6 +81,7 @@ namespace GITC.Core
             mainMenu = new MainMenu(currGame);
             pauseMenu = new PauseMenu(currGame);
             settingsScreen = new SettingsScreen(currGame);
+            debugOverlay = new DebugOverlay(currGame);
             //Deprecated: console state moved into TIMModule (T-5.1)
         //    consoleToken = "USER:> ";
         //    consoleHistory = new String[CONSOLEHISTORY_SIZE];
@@ -229,6 +232,7 @@ namespace GITC.Core
             // Set key states
             DevTools.Update(currGame, gameTime, input);
             input.Update();
+            debugOverlay.Update(input);
 
             //TESTING, REMOVE AFTER: confirm Pressed fires once per key press
             foreach (KeyBinds kb in Enum.GetValues(typeof(KeyBinds)))
