@@ -180,8 +180,9 @@ namespace GITC.Core
         // Sends this frame's heart rate pressure to the Vital Monitor (needs one, with the agent still alive on it)
         private void PushHeartRate(float dt)
         {
-            VitalsModel vitals = (manager?.Get(ModuleTypes.vm) as VMModule)?.model;
-            if (vitals == null || vitals.isDead)
+            VMModule monitor = manager?.Get(ModuleTypes.vm) as VMModule;
+            VitalsModel vitals = monitor?.model;
+            if (vitals == null || vitals.isDead || !monitor.isActive)
             {
                 heartRemainder = 0f;
                 return;

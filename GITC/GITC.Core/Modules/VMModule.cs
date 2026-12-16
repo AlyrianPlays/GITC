@@ -30,6 +30,8 @@ namespace GITC.Core
         private List<List<float>> valueHistory { get; set; }
         private float valueAccumulator { get; set; }
         private double totalSeconds { get; set; }
+        // Counts up while the agent is lost and there is no field session to bring them back
+        private float lostSeconds { get; set; }
 
         public VMModule(GITCGame currGame, VitalsConfig config) : base(currGame, ModuleTypes.vm, HudLayout.VM)
         {
@@ -63,7 +65,17 @@ namespace GITC.Core
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             model.Update(dt);
             if (model.isDead)
+            {
+                // The FAV revives the agent when it respawns; without one in the mission the monitor has to do it itself
+                lostSeconds += dt;
+                if (manager?.Get(ModuleTypes.fav)?.isActive != true && lostSeconds >= FAVModule.RESPAWNSECONDS)
+                {
+                    lostSeconds = 0f;
+                    Raise(new ModuleEvent(ModuleEventTypes.agent_revived, ModuleTypes.vm));
+                }
                 return;
+            }
+            lostSeconds = 0f;
 
             // ECG trace: the beat rate follows the heart rate
             float heartRate = model.Get(Vitals.heart_rate).value;
@@ -97,6 +109,9 @@ namespace GITC.Core
             // vital_nudge: tag = Vitals name, amount in tenths of a unit
             if (moduleEvent.type == ModuleEventTypes.vital_nudge && Enum.TryParse(moduleEvent.tag, out Vitals vital))
                 model.Nudge(vital, moduleEvent.amount * VitalsModel.NUDGEUNIT);
+            // vital_drift: tag = Vitals name, amount in hundredths of a unit per second
+            else if (moduleEvent.type == ModuleEventTypes.vital_drift && Enum.TryParse(moduleEvent.tag, out Vitals drifting))
+                model.SetDrift(drifting, moduleEvent.amount * VitalsModel.DRIFTUNIT);
             else if (moduleEvent.type == ModuleEventTypes.agent_revived)
                 model.Reset();
         }

@@ -173,7 +173,11 @@ namespace GITC.Core
         maze_completed,
         vital_critical,
         vital_nudge,
-        time_expired
+        time_expired,
+        // A vital's natural change per second is set (amount in hundredths of a unit, tag = vital name)
+        vital_drift,
+        // A line for the console (tag = text)
+        tim_message
     }
 
     // The four buttons of the HIM dial, in reading order (the art is split into quarters)

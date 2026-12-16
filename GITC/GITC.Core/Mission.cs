@@ -11,6 +11,8 @@ namespace GITC.Core
         public GITCGame currGame { get; set; }
         public MissionDef def { get; set; }
         public ModuleManager moduleManager { get; set; }
+        // Fires the mission's scripted (and random) events
+        public MissionDirector director { get; set; }
         public MissionStatus status { get; set; }
         // Border colour and logo for the mission's company (neutral if the company is unknown)
         public CompanyTheme theme { get; set; }
@@ -43,6 +45,7 @@ namespace GITC.Core
             moduleManager = new ModuleManager(currGame, def);
             moduleManager.eventHandler = HandleEvent;
             moduleManager.AddModule(new PMModule(currGame, this));
+            director = new MissionDirector(this);
         }
 
         // Frozen once the mission has ended; call from the play state only (pause simply stops calling it)
@@ -52,6 +55,8 @@ namespace GITC.Core
                 return;
 
             timeRemaining = Math.Max(0f, timeRemaining - (float)gameTime.ElapsedGameTime.TotalSeconds);
+
+            director.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             // Modules run and their events are delivered to HandleEvent during this call
             moduleManager.Update(gameTime, input);

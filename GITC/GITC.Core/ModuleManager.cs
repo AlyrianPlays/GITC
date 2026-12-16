@@ -43,7 +43,10 @@ namespace GITC.Core
             modules.Add(new HIMModule(currGame, himConfig?.him ?? new HimConfig()));
 
             foreach (GameModule m in modules)
+            {
                 m.manager = this;
+                m.isActive = def == null || def.HasModule(m.moduleType);
+            }
 
             SetFocus(ModuleTypes.tim);
         }
@@ -116,6 +119,20 @@ namespace GITC.Core
                     SetFocus(m.moduleType);
         }
 
+        // A quadrant whose module is not part of this mission
+        private void DrawOffline(SpriteBatch spriteBatch, GameModule module)
+        {
+            if (!module.isFocusable)
+                return;
+            SpriteFont font = currGame._content.GetFont(ContentRegistry.DEFAULTFONT);
+            //TODO: localize
+            string text = "MODULE OFFLINE";
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+            spriteBatch.Draw(currGame._content.pixel, module.region, Color.Black * 0.85f);
+            spriteBatch.DrawString(font, text, new Vector2((int)(module.region.Center.X - font.MeasureString(text).X / 2f), module.region.Center.Y), Color.Gray * 0.5f);
+            spriteBatch.End();
+        }
+
         // Call with no SpriteBatch open: each module gets its own scissored batch
         public void Draw(SpriteBatch spriteBatch)
         {
@@ -124,7 +141,10 @@ namespace GITC.Core
             foreach (GameModule m in modules)
             {
                 if (!m.isActive)
+                {
+                    DrawOffline(spriteBatch, m);
                     continue;
+                }
                 device.ScissorRectangle = m.region;
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, scissorState);
                 m.Draw(spriteBatch);

@@ -2,7 +2,7 @@
 
 namespace GITC.Core
 {
-    // One mission (level). Finalized by the mission director in T-10.1.
+    // One mission (level): its clock, its modules, and what the MissionDirector throws at the player
     internal class MissionDef
     {
         // Unique across all companies, e.g. "swiftail_01"
@@ -16,7 +16,7 @@ namespace GITC.Core
         public bool unlockedByDefault { get; set; }
         // Mission ids unlocked when this one is won
         public List<string> unlocks { get; set; }
-        // Module names active in this mission (tim, fav, lvm, vm, him); becomes a ModuleTypes enum in T-3.1
+        // Module names active in this mission (tim, fav, lvm, vm, him). Empty = all of them. The TIM is always on, whatever this says.
         public List<string> activeModules { get; set; }
         // Per-module settings
         public List<ModuleConfig> modules { get; set; }
@@ -37,6 +37,24 @@ namespace GITC.Core
             modules = new List<ModuleConfig>();
             events = new List<MissionEvent>();
             penalties = new Dictionary<string, int>();
+        }
+
+        // Checks: listed in activeModules (or the list is empty), and not switched off in its own module settings
+        public bool HasModule(ModuleTypes moduleType)
+        {
+            if (moduleType == ModuleTypes.tim || moduleType == ModuleTypes.pm)
+                return true;
+            string name = moduleType.ToString();
+            if (activeModules.Count > 0 && !activeModules.Contains(name))
+                return false;
+            ModuleConfig config = ConfigFor(moduleType);
+            return config == null || config.enabled;
+        }
+
+        // The mission's settings for a module, null if it has none
+        public ModuleConfig ConfigFor(ModuleTypes moduleType)
+        {
+            return modules.Find(m => m.module == moduleType.ToString());
         }
     }
 }

@@ -569,6 +569,33 @@ namespace GITC.Core
             }
             System.Diagnostics.Debug.WriteLine("DevChecks penalties: " + doubleReport + " (expect -10, -20; -1, -7)");
 
+            // T-10.1: a mission written as JSON: scripted events fire on time, modules left out are off, the VM revives by itself without a FAV
+            MissionDef scriptDef = System.Text.Json.JsonSerializer.Deserialize<MissionDef>(@"{ ""id"": ""debug_script"", ""durationSeconds"": 60, ""startingOps"": 100,
+                ""activeModules"": [ ""vm"", ""him"", ""lvm"" ], ""modules"": [ { ""module"": ""lvm"", ""enabled"": false } ],
+                ""events"": [
+                    { ""atSecond"": 6, ""type"": ""him_started"", ""args"": { ""steps"": 3 } },
+                    { ""atSecond"": 1, ""type"": ""command_required"", ""args"": { ""command"": ""ping relay"", ""seconds"": 20 } },
+                    { ""atSecond"": 2, ""type"": ""vital_nudge"", ""args"": { ""vital"": ""heart_rate"", ""amount"": 12.5 } },
+                    { ""atSecond"": 3, ""type"": ""vital_drift"", ""args"": { ""vital"": ""temperature"", ""amount"": -0.05 } },
+                    { ""atSecond"": 4, ""type"": ""tim_message"", ""args"": { ""text"": ""hello operator"" } },
+                    { ""atSecond"": 4, ""type"": ""maze_required"", ""args"": { } },
+                    { ""atSecond"": 5, ""type"": ""no_such_event"", ""args"": { } } ] }", DataLoader.options);
+            Mission script = new Mission(game, scriptDef);
+            string scriptSeen = "";
+            System.Action<ModuleEvent> scriptPrev = script.moduleManager.eventHandler;
+            script.moduleManager.eventHandler = e => { scriptSeen += e.type + "@" + (int)script.director.elapsedSeconds + " "; scriptPrev(e); };
+            RunMission(game, script, 5f);
+            VMModule scriptVm = (VMModule)script.moduleManager.Get(ModuleTypes.vm);
+            string scriptActive = string.Join(",", script.moduleManager.modules.FindAll(m => m.isActive).ConvertAll(m => m.moduleType.ToString()));
+            string scriptVitals = scriptVm.model.Get(Vitals.heart_rate).value + " bpm, drift " + scriptVm.model.Get(Vitals.temperature).drift.ToString("0.00");
+            string scriptLine = ((TIMModule)script.moduleManager.Get(ModuleTypes.tim)).history[0];
+            int scriptOps = script.operatorPoints;
+            scriptVm.model.onDeath(scriptVm.model.Get(Vitals.sanity));
+            scriptVm.model.isDead = true;
+            RunMission(game, script, 3f);
+            System.Diagnostics.Debug.WriteLine("DevChecks director: active=" + scriptActive + " (expect tim,vm,him,pm), " + scriptVitals + " (expect 82.5 bpm, drift -0.05), console='" + scriptLine + "', vitals death without FAV -" + (scriptOps - script.operatorPoints)
+                + " (expect 10), VM back=" + !scriptVm.model.isDead + ", HIM steps=" + (((HIMModule)script.moduleManager.Get(ModuleTypes.him)).puzzle?.sequence.Count) + " (expect 3), events: " + scriptSeen.Trim());
+
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });
             TIMModule chalTim = (TIMModule)chal.moduleManager.Get(ModuleTypes.tim);

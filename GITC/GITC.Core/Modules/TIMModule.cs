@@ -101,6 +101,9 @@ namespace GITC.Core
                 challenges.Add(new CommandChallenge(moduleEvent.tag, moduleEvent.amount));
                 manager?.SetFocus(ModuleTypes.tim);
             }
+            // tim_message: tag = a line to print (the director's voice)
+            else if (moduleEvent.type == ModuleEventTypes.tim_message)
+                AddHistoryLines(moduleEvent.tag);
         }
 
         // Typed characters arrive through InputManager.typedChars (only while this module is focused)

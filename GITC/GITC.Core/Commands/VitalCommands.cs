@@ -42,7 +42,7 @@ namespace GITC.Core
         {
             ModuleManager manager = context.tim.manager;
             VMModule vm = manager?.Get(ModuleTypes.vm) as VMModule;
-            if (vm == null)
+            if (vm == null || !vm.isActive)
                 return new[] { "No vital monitor connected." };
             if (vm.model.isDead)
                 return new[] { "No signal from the agent." };

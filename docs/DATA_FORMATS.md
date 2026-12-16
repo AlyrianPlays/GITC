@@ -40,11 +40,27 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 | `startingOps` | 100 | Operator Points at start |
 | `unlockedByDefault` | false | |
 | `unlocks` | `[]` | Mission ids unlocked on a win |
-| `activeModules` | `[]` | Module names |
+| `activeModules` | `[]` | Module names switched on; empty = all. The TIM is always on. Modules left out show MODULE OFFLINE |
 | `modules` | `[]` | `ModuleConfig` list (below) |
-| `events` | `[]` | `MissionEvent` list: `atSecond`, `type`, `args` (string map) |
+| `events` | `[]` | Scripted beats, `MissionEvent` list (below) |
 | `penalties` | `{}` | OP penalty overrides by name (see the penalty table at the end) |
 | `winSceneId` | | Scene played after a win |
+
+### `MissionEvent`
+`{ "atSecond": 20, "type": "command_required", "args": { "command": "ping relay", "seconds": 10 } }`. Fired by `MissionDirector` when the
+mission clock has run for `atSecond` seconds. Argument values can be text, numbers or true/false. An unknown type is logged and skipped.
+
+| `type` | `args` | Effect |
+|---|---|---|
+| `command_required` | `command`, `seconds` (10) | The TIM asks for the command |
+| `maze_required` | `seconds` (0 = the maze config's time) | The LVM starts a maze |
+| `him_started` | `steps` (0 = the HIM config's length) | The HIM takes over |
+| `vital_nudge` | `vital`, `amount` (units, e.g. `25` bpm or `-1.5` degrees) | One-off change to a vital |
+| `vital_drift` | `vital`, `amount` (units per second) | Sets how fast a vital changes by itself (until the agent is revived) |
+| `tim_message` | `text` | Prints a line in the console |
+| `op_gain`, `op_penalty` | `amount`, `tag` | Changes the Operator Points |
+
+`vital` is `heart_rate`, `sanity` or `temperature`.
 
 ### `ModuleConfig`
 `module`, `enabled` (true), `difficulty` (1), and one of: `maze` (`MazeConfig`), `favLevelFile`, `vitals` (`VitalsConfig`), `him` (`HimConfig`).

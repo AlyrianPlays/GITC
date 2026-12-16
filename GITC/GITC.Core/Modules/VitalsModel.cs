@@ -9,6 +9,8 @@ namespace GITC.Core
     {
         // vital_nudge events carry whole numbers, so their amount is in tenths of a unit (-300 = -30 bpm, +15 = +1.5 degrees)
         public const float NUDGEUNIT = 0.1f;
+        // vital_drift amounts are in hundredths of a unit per second (5 = +0.05 degrees per second)
+        public const float DRIFTUNIT = 0.01f;
 
         // Indexed by the Vitals enum
         public List<Vital> vitals { get; set; }
