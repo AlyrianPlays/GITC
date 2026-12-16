@@ -13,7 +13,7 @@ namespace GITC.Core
         public GITCGame currGame { get; set; }
         public List<GameModule> modules { get; set; }
         public ModuleTypes focusedModule { get; set; }
-        // When true no module receives input or focus changes (the HIM takes over in T-9.2)
+        // When true only the HIM receives input and the player can't change the focus (set by HIMModule while its puzzle runs)
         public bool inputLocked { get; set; }
         public Queue<ModuleEvent> events { get; set; }
         // Called for each event after the modules have seen it (Mission subscribes in T-4.1)
@@ -39,6 +39,8 @@ namespace GITC.Core
             modules.Add(new LVMModule(currGame, lvmConfig?.maze ?? new MazeConfig(), lvmConfig?.difficulty ?? 1));
             ModuleConfig vmConfig = def?.modules.Find(m => m.module == "vm");
             modules.Add(new VMModule(currGame, vmConfig?.vitals ?? new VitalsConfig()));
+            ModuleConfig himConfig = def?.modules.Find(m => m.module == "him");
+            modules.Add(new HIMModule(currGame, himConfig?.him ?? new HimConfig()));
 
             foreach (GameModule m in modules)
                 m.manager = this;
@@ -83,6 +85,8 @@ namespace GITC.Core
                 if (focused != null && focused.isActive)
                     focused.HandleInput(input);
             }
+            else
+                Get(ModuleTypes.him)?.HandleInput(input);
 
             foreach (GameModule m in modules)
                 if (m.isActive)
@@ -128,8 +132,18 @@ namespace GITC.Core
             }
             device.ScissorRectangle = oldScissor;
 
+            // While the HIM has the controls the other modules are dimmed, but still readable: they keep running
+            if (inputLocked)
+            {
+                spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+                foreach (GameModule m in modules)
+                    if (m.isActive && m.isFocusable)
+                        spriteBatch.Draw(currGame._content.pixel, m.region, Color.Black * 0.6f);
+                spriteBatch.End();
+            }
+
             // Focus highlight, not clipped so it sits on the region edge
-            GameModule focused = Get(focusedModule);
+            GameModule focused = Get(inputLocked ? ModuleTypes.him : focusedModule);
             if (focused != null && focused.isActive)
             {
                 Rectangle r = focused.region;

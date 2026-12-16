@@ -113,7 +113,7 @@ namespace GITC.Core
                 if (input.Pressed(kb))
                     System.Diagnostics.Debug.WriteLine("Pressed " + kb);
 
-            //TESTING, REMOVE AFTER: F8 = command challenge 'unlock barrier' (8 s), F9 = -10 OP, F10 = +10 OP, F11 = jump to 5 seconds left
+            //TESTING, REMOVE AFTER: F7 = HIM takeover, F8 = command challenge 'unlock barrier' (8 s), F9 = -10 OP, F10 = +10 OP, F11 = jump to 5 seconds left
             KeyboardState debugKeys = input.currKeyboard;
             if (currMission != null && currentGameState == GameStates.play)
             {
@@ -121,6 +121,8 @@ namespace GITC.Core
                     currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.op_penalty, ModuleTypes.pm, 10));
                 if (debugKeys.IsKeyDown(Keys.F10) && !lastDebugKeys.IsKeyDown(Keys.F10))
                     currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.op_gain, ModuleTypes.pm, 10));
+                if (debugKeys.IsKeyDown(Keys.F7) && !lastDebugKeys.IsKeyDown(Keys.F7))
+                    currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
                 if (debugKeys.IsKeyDown(Keys.F8) && !lastDebugKeys.IsKeyDown(Keys.F8))
                     currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.command_required, ModuleTypes.fav, 8, "unlock barrier"));
                 if (debugKeys.IsKeyDown(Keys.F11) && !lastDebugKeys.IsKeyDown(Keys.F11))

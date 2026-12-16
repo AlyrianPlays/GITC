@@ -94,7 +94,12 @@ namespace GITC.Core
         focus_lvm,
         focus_vm,
         settings,
-        confirm
+        confirm,
+        him_up_left,
+        him_up_right,
+        him_down_left,
+        him_down_right,
+        him_replay
         //Deprecated: BestTea keybinds, replaced by the module-specific binds above
         //moveleft,
         //moveright,

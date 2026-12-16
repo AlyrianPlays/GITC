@@ -70,6 +70,13 @@ namespace GITC.Core
             keyBinds[(int)KeyBinds.focus_vm] = (int)Keys.F4;
             keyBinds[(int)KeyBinds.settings] = (int)Keys.Escape;
             keyBinds[(int)KeyBinds.confirm] = (int)Keys.Enter;
+            // The dial is split into diagonal quarters, so every arrow is turned the same way (an eighth turn left): up = upper left,
+            // right = upper right, down = lower right, left = lower left. 1-4 also work, in reading order (HIMModule).
+            keyBinds[(int)KeyBinds.him_up_left] = (int)Keys.Up;
+            keyBinds[(int)KeyBinds.him_up_right] = (int)Keys.Right;
+            keyBinds[(int)KeyBinds.him_down_left] = (int)Keys.Left;
+            keyBinds[(int)KeyBinds.him_down_right] = (int)Keys.Down;
+            keyBinds[(int)KeyBinds.him_replay] = (int)Keys.R;
 
             statMod[(int)UserStats.health] = 5;
             statMod[(int)UserStats.max_health] = 5;

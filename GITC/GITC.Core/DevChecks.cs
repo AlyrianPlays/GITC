@@ -20,6 +20,19 @@ namespace GITC.Core
                 puzzle.Update(1f / 60f);
         }
 
+        private static void RunHimPlaybackInMission(GITCGame game, Mission mission, HIMModule him)
+        {
+            for (int i = 0; i < 100 && him.puzzle.phase == HimPhases.playback; i++)
+                RunMission(game, mission, 0.1f);
+        }
+
+        // Runs a whole mission at 60 fps with no input
+        private static void RunMission(GITCGame game, Mission mission, float seconds)
+        {
+            for (int f = 0; f < (int)Math.Round(seconds * 60); f++)
+                mission.Update(new Microsoft.Xna.Framework.GameTime(TimeSpan.FromSeconds(f / 60.0), TimeSpan.FromSeconds(1.0 / 60.0)), game.currGameState.input);
+        }
+
         // Runs a FAV world at 60 fps with the same intent every frame (move -1/0/1, jump pressed on the first frame only)
         private static void RunFav(FavWorld world, float seconds, int move, bool jump = false)
         {
@@ -507,6 +520,31 @@ namespace GITC.Core
             himLate.Press(himLate.sequence[0]);
             System.Diagnostics.Debug.WriteLine("DevChecks HIM puzzle: early press ignored=" + himIgnoredEarly + ", playback shown=" + himShown + ", replayed=" + himReplayed + " keeps clock=" + (himTimeAfterReplay < 2.1f) + ", solved=" + himOk.phase
                 + ", wrong=" + himWrong.phase + "/" + himWrong.failReason + ", late=" + himLate.phase + "/" + himLate.failReason + " (expect True, True, True, True, success, failed/wrong, failed/timeout)");
+
+            // T-9.2: the HIM locks the controls while the rest of the mission keeps running; solving and failing both release them
+            Mission himMission = new Mission(game, new MissionDef() { id = "debug_him", durationSeconds = 120, startingOps = 30,
+                modules = new List<ModuleConfig>() { new ModuleConfig() { module = "him", him = new HimConfig() { seed = 3, inputTimeoutSeconds = 4f } } } });
+            string himSeen = "";
+            System.Action<ModuleEvent> himPrev = himMission.moduleManager.eventHandler;
+            himMission.moduleManager.eventHandler = e => { himSeen += e.type + (e.tag.Length > 0 ? "(" + e.tag + ")" : "") + " "; himPrev(e); };
+            HIMModule him = (HIMModule)himMission.moduleManager.Get(ModuleTypes.him);
+            himMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm));
+            himMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.maze_required, ModuleTypes.pm, 60));
+            RunMission(game, himMission, 0.1f);
+            bool himLocked = himMission.moduleManager.inputLocked && him.isPuzzleActive;
+            float mazeBefore = ((LVMModule)himMission.moduleManager.Get(ModuleTypes.lvm)).timeRemaining;
+            RunHimPlaybackInMission(game, himMission, him);
+            bool mazeRan = ((LVMModule)himMission.moduleManager.Get(ModuleTypes.lvm)).timeRemaining < mazeBefore - 1f;
+            foreach (HimQuadrants q in him.puzzle.sequence.ToArray())
+                him.puzzle.Press(q);
+            RunMission(game, himMission, 0.1f);
+            bool himReleased = !himMission.moduleManager.inputLocked && him.puzzlesSolved == 1 && himMission.operatorPoints == 30;
+            himMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.him_started, ModuleTypes.pm, 6));
+            RunMission(game, himMission, 0.1f);
+            int himSteps = him.puzzle.sequence.Count;
+            RunMission(game, himMission, 10f);
+            System.Diagnostics.Debug.WriteLine("DevChecks HIM module: locked=" + himLocked + ", maze clock ran underneath=" + mazeRan + ", released after solving with OP kept=" + himReleased + ", steps override=" + himSteps
+                + ", after timeout: failed=" + him.puzzlesFailed + " OP=" + himMission.operatorPoints + " locked=" + himMission.moduleManager.inputLocked + " (expect True, True, True, 6, 1, 20, False), events: " + himSeen.Trim());
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });

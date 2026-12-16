@@ -26,5 +26,7 @@ namespace GITC.Core
         public static readonly Rectangle TimePill = new Rectangle(1672, 72, 224, 56);
         public static readonly Rectangle OPPill = new Rectangle(1672, 136, 224, 56);
         public static readonly Rectangle HIMDial = new Rectangle(1664, 704, 240, 312);
+        // Free panel space above the dial, used for the HIM's status text while a puzzle is running
+        public static readonly Rectangle HIMStatus = new Rectangle(1664, 632, 240, 64);
     }
 }
