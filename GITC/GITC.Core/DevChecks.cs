@@ -67,6 +67,7 @@ namespace GITC.Core
             SaveManager playerSaves = currGame.currGameState.saveManager;
             string checkPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitc_devchecks_live.json");
             currGame.currGameState.saveManager = new SaveManager() { savePath = checkPath };
+            currGame.audio.isMuted = true;
             try
             {
                 RunAll(currGame);
@@ -74,6 +75,7 @@ namespace GITC.Core
             finally
             {
                 currGame.currGameState.saveManager = playerSaves;
+                currGame.audio.isMuted = false;
                 System.IO.File.Delete(checkPath);
             }
         }
@@ -709,6 +711,23 @@ namespace GITC.Core
             string whoAfter = Ask("whoami");
             System.Diagnostics.Debug.WriteLine("DevChecks hidden commands: before='" + whisperBefore + "', '" + whoBefore + "'; in help before use=" + listedBefore + "; first='" + whisperFirst + "'; again='" + whisperSecond + "'; whoami='" + whoAfter + "'; in help after="
                 + Ask("help").Contains("whispers") + ", debug commands stay out=" + !Ask("help").Contains("mission "));
+
+            // T-12.1: sounds and songs with no file are silent, not errors; a song that exists plays, and switching goes through a fade
+            AudioManager audio = new AudioManager(game);
+            audio.Play("key_click", 0.2f, 0.1f);
+            audio.Play("no_such_sound");
+            audio.PlayMusic("music_menu");
+            audio.Update(0.1f);
+            string audioFirst = audio.playingMusic;
+            for (int i = 0; i < 12; i++) audio.Update(0.1f);
+            float audioFade = audio.musicFade;
+            audio.PlayMusic("music_overworld");
+            audio.Update(0.1f);
+            string audioDuring = audio.playingMusic;
+            for (int i = 0; i < 12; i++) audio.Update(0.1f);
+            System.Diagnostics.Debug.WriteLine("DevChecks audio: sounds=" + game._content.sounds.Count + " songs=" + game._content.songs.Count + ", first='" + audioFirst + "' fade=" + audioFade + ", while fading='" + audioDuring + "', then='" + audio.playingMusic + "' " + Microsoft.Xna.Framework.Media.MediaPlayer.State);
+            audio.PlayMusic("");
+            for (int i = 0; i < 12; i++) audio.Update(0.1f);
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });

@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Media;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace GITC.Core
 {
@@ -39,8 +40,45 @@ namespace GITC.Core
         {
             { DEFAULTFONT, "Fonts/File" }
         };
-        public static readonly Dictionary<string, string> soundManifest = new Dictionary<string, string>();
-        public static readonly Dictionary<string, string> songManifest = new Dictionary<string, string>();
+        // Sounds and songs the code asks for. None of the files exist yet: each is silent until it is added (docs/ASSETS.md).
+        public static readonly Dictionary<string, string> soundManifest = new Dictionary<string, string>()
+        {
+            { "key_click", "Audio/Sfx_KeyClick" },
+            { "menu_move", "Audio/Sfx_MenuMove" },
+            { "menu_select", "Audio/Sfx_MenuSelect" },
+            { "command_request", "Audio/Sfx_CommandRequest" },
+            { "command_ok", "Audio/Sfx_CommandOk" },
+            { "command_fail", "Audio/Sfx_CommandFail" },
+            { "op_penalty", "Audio/Sfx_OpPenalty" },
+            { "op_gain", "Audio/Sfx_OpGain" },
+            { "him_start", "Audio/Sfx_HimStart" },
+            { "him_ok", "Audio/Sfx_HimOk" },
+            { "him_fail", "Audio/Sfx_HimFail" },
+            { "him_tone_1", "Audio/Sfx_HimTone1" },
+            { "him_tone_2", "Audio/Sfx_HimTone2" },
+            { "him_tone_3", "Audio/Sfx_HimTone3" },
+            { "him_tone_4", "Audio/Sfx_HimTone4" },
+            { "maze_request", "Audio/Sfx_MazeRequest" },
+            { "maze_move", "Audio/Sfx_MazeMove" },
+            { "maze_fail", "Audio/Sfx_MazeFail" },
+            { "maze_done", "Audio/Sfx_MazeDone" },
+            { "fav_jump", "Audio/Sfx_FavJump" },
+            { "fav_hide", "Audio/Sfx_FavHide" },
+            { "agent_down", "Audio/Sfx_AgentDown" },
+            { "vital_alarm", "Audio/Sfx_VitalAlarm" },
+            { "low_time", "Audio/Sfx_LowTime" },
+            { "mission_win", "Audio/Sfx_MissionWin" },
+            { "mission_lose", "Audio/Sfx_MissionLose" }
+        };
+        public static readonly Dictionary<string, string> songManifest = new Dictionary<string, string>()
+        {
+            { "music_menu", "Audio/Music_Menu" },
+            { "music_overworld", "Audio/Music_Overworld" },
+            { "music_mission", "Audio/Music_Mission" },
+            { "music_mission_intense", "Audio/Music_Mission_Intense" },
+            { "music_swiftail", "Audio/Music_Swiftail" },
+            { "music_swiftail_intense", "Audio/Music_Swiftail_Intense" }
+        };
         public static readonly Dictionary<string, string> effectManifest = new Dictionary<string, string>();
 
         public ContentRegistry(ContentManager content, GraphicsDevice graphicsDevice)
@@ -69,12 +107,29 @@ namespace GITC.Core
                 Load(textures, kv.Key, kv.Value);
             foreach (KeyValuePair<string, string> kv in fontManifest)
                 Load(fonts, kv.Key, kv.Value);
-            foreach (KeyValuePair<string, string> kv in soundManifest)
-                Load(sounds, kv.Key, kv.Value);
-            foreach (KeyValuePair<string, string> kv in songManifest)
-                Load(songs, kv.Key, kv.Value);
+            LoadSupplied(sounds, soundManifest, "sounds");
+            LoadSupplied(songs, songManifest, "songs");
             foreach (KeyValuePair<string, string> kv in effectManifest)
                 Load(effects, kv.Key, kv.Value);
+        }
+
+        // For assets that may not have been made yet: files that were never built are counted in one log line
+        // instead of one failed load each
+        private void LoadSupplied<T>(Dictionary<string, T> target, Dictionary<string, string> manifest, string what)
+        {
+            int missing = 0;
+            foreach (KeyValuePair<string, string> kv in manifest)
+            {
+                if (GITCGame.IsDesktop && !File.Exists(Path.Combine(AppContext.BaseDirectory, content.RootDirectory, kv.Value + ".xnb")))
+                {
+                    missing++;
+                    warned.Add(typeof(T).Name + ":" + kv.Key);
+                }
+                else
+                    Load(target, kv.Key, kv.Value);
+            }
+            if (missing > 0)
+                System.Diagnostics.Debug.WriteLine("ContentRegistry: " + missing + " of " + manifest.Count + " " + what + " have no file yet");
         }
 
         private void Load<T>(Dictionary<string, T> target, string key, string assetName)

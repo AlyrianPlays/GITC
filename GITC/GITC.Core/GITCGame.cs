@@ -23,6 +23,7 @@ namespace GITC.Core
         internal UserInfo currUserInfo { get; set; }
         internal GameState currGameState { get; set; }
         internal ContentRegistry _content { get; set; }
+        internal AudioManager audio { get; set; }
         private SpriteFont _gameFont { get; set; }
         private RenderTarget2D _renderTarget { get; set; }
         private Rectangle _viewRect { get; set; }
@@ -92,6 +93,7 @@ namespace GITC.Core
                 Camera.AutoResolution().Item2,
                 1.0f);
             currUserInfo = new UserInfo();
+            audio = new AudioManager(this);
             currGameState = new GameState(this);
             ApplyGraphicsSettings();
             ApplyCursorSetting();
@@ -270,6 +272,7 @@ namespace GITC.Core
 
             // TODO: Add your update logic here
             currGameState.Update(gameTime);
+            audio.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
 
             //TESTING, REMOVE AFTER: verify window-to-logical mouse mapping
             if (currGameState.currMouseState.LeftButton == ButtonState.Pressed && currGameState.lastMouseState.LeftButton == ButtonState.Released)
