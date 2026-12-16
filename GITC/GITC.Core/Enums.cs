@@ -171,6 +171,24 @@ namespace GITC.Core
         time_expired
     }
 
+    // The four buttons of the HIM dial, in reading order (the art is split into quarters)
+    public enum HimQuadrants
+    {
+        up_left,
+        up_right,
+        down_left,
+        down_right
+    }
+
+    // Where a HIM puzzle is: showing the sequence, waiting for the player, or finished
+    public enum HimPhases
+    {
+        playback,
+        input,
+        success,
+        failed
+    }
+
     public enum MissionStatus
     {
         running,

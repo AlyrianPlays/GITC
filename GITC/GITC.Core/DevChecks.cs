@@ -13,6 +13,13 @@ namespace GITC.Core
                     lvm.TryMove(dir);
         }
 
+        // Runs a HIM puzzle until its sequence has been shown (5 s at most)
+        private static void RunHimPlayback(HimPuzzle puzzle)
+        {
+            for (int f = 0; f < 300 && puzzle.phase == HimPhases.playback; f++)
+                puzzle.Update(1f / 60f);
+        }
+
         // Runs a FAV world at 60 fps with the same intent every frame (move -1/0/1, jump pressed on the first frame only)
         private static void RunFav(FavWorld world, float seconds, int move, bool jump = false)
         {
@@ -474,6 +481,32 @@ namespace GITC.Core
                 game.currGameState.currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.vital_nudge, ModuleTypes.fav, -15, "temperature"));
                 game.currGameState.currMission.moduleManager.Raise(new ModuleEvent(ModuleEventTypes.vital_nudge, ModuleTypes.fav, -400, "sanity"));
             }
+
+            // T-9.1: HIM puzzle: playback shows the whole sequence, then right / wrong / late answers and a replay
+            HimConfig himCfg = new HimConfig() { sequenceLength = 5, stepMilliseconds = 400, inputTimeoutSeconds = 3f, allowReplay = true, seed = 9 };
+            HimPuzzle himOk = new HimPuzzle(himCfg);
+            List<HimQuadrants> himHeard = new List<HimQuadrants>();
+            himOk.onTone = q => himHeard.Add(q);
+            himOk.Press(himOk.sequence[0]);
+            bool himIgnoredEarly = himOk.phase == HimPhases.playback && himOk.inputIndex == 0;
+            RunHimPlayback(himOk);
+            bool himShown = himHeard.Count == 5 && string.Join(",", himHeard) == string.Join(",", himOk.sequence);
+            himOk.Press(himOk.sequence[0]);
+            himOk.Update(1f);
+            bool himReplayed = himOk.Replay() && himOk.inputIndex == 0;
+            RunHimPlayback(himOk);
+            float himTimeAfterReplay = himOk.timeRemaining;
+            foreach (HimQuadrants q in himOk.sequence.ToArray())
+                himOk.Press(q);
+            HimPuzzle himWrong = new HimPuzzle(himCfg);
+            RunHimPlayback(himWrong);
+            himWrong.Press((HimQuadrants)(((int)himWrong.sequence[0] + 1) % 4));
+            HimPuzzle himLate = new HimPuzzle(himCfg);
+            RunHimPlayback(himLate);
+            himLate.Update(5f);
+            himLate.Press(himLate.sequence[0]);
+            System.Diagnostics.Debug.WriteLine("DevChecks HIM puzzle: early press ignored=" + himIgnoredEarly + ", playback shown=" + himShown + ", replayed=" + himReplayed + " keeps clock=" + (himTimeAfterReplay < 2.1f) + ", solved=" + himOk.phase
+                + ", wrong=" + himWrong.phase + "/" + himWrong.failReason + ", late=" + himLate.phase + "/" + himLate.failReason + " (expect True, True, True, True, success, failed/wrong, failed/timeout)");
 
             // T-5.6: timed command challenges (simulated, 1 second per frame)
             Mission chal = new Mission(game, new MissionDef() { id = "debug_challenge", durationSeconds = 60, startingOps = 30 });

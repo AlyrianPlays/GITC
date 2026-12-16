@@ -51,7 +51,7 @@ The C# classes in `GITC.Core/Data/` are the source of truth for field meaning (e
 
 - `MazeConfig`: `width`, `height` (0 = from difficulty), `seed` (0 = random), `revealRadius` (0 = all), `regenerateOnFail`, `wrongTurnPenalty` (10), `timeLimitSeconds` (60, used when a `maze_required` event gives no time), `timeoutPenalty` (10). The LVM only shows a maze after a `maze_required` event (amount = seconds, 0 = use `timeLimitSeconds`); a company or mission makes mazes tighter by sending shorter times and more requests.
 - `VitalsConfig`: `heartRate`, `sanity`, `temperature`, each a `VitalRange`: `start`, `safeMin`, `safeMax`, `driftPerSecond`, `deathSeconds` (10).
-- `HimConfig`: `sequenceLength` (4), `stepMilliseconds` (600), `inputTimeoutSeconds` (10), `allowReplay`, `minIntervalSeconds`, `maxIntervalSeconds`.
+- `HimConfig`: `sequenceLength` (4), `stepMilliseconds` (600), `inputTimeoutSeconds` (10, only runs while the player answers), `allowReplay` (false), `failPenalty` (10), `seed` (0 = random), `minIntervalSeconds`, `maxIntervalSeconds`.
 
 ## `fav/<id>.json` — `FavLevelDef`
 One side-scrolling segment for the Field Agent Visualizer. Coordinates are tiles (column x, row y, row 0 at the top); the level is bottom-aligned in the quadrant (480 px tall, so 20 rows of 24 px fill it).
